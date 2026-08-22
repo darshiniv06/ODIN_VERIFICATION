@@ -1,0 +1,44 @@
+[
+  {
+    "case_id": "SQLI-001",
+    "vulnerability_type": "SQL_INJECTION",
+    "description": "SQL Syntax Error Probe using single quote",
+    "applicable_location": "query",
+    "strategy": "append",
+    "payload": "'",
+    "expected_evidence": [
+      "sql syntax",
+      "mysql_fetch_array",
+      "ora-00933",
+      "postgresql error",
+      "sqlite3.OperationalError",
+      "unclosed quotation mark"
+    ],
+    "verification_criteria": "response_contains_error",
+    "safety_constraints": {
+      "max_requests": 5,
+      "read_only": true
+    }
+  },
+  {
+    "case_id": "SQLI-002",
+    "vulnerability_type": "SQL_INJECTION",
+    "description": "SQL Syntax Error Probe using double quote",
+    "applicable_location": "query",
+    "strategy": "append",
+    "payload": "\"",
+    "expected_evidence": [
+      "sql syntax",
+      "mysql_fetch_array",
+      "ora-00933",
+      "postgresql error",
+      "sqlite3.OperationalError",
+      "unclosed quotation mark"
+    ],
+    "verification_criteria": "response_contains_error",
+    "safety_constraints": {
+      "max_requests": 5,
+      "read_only": true
+    }
+  }
+]

@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # Aegis Verification System
+  aegis-app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - EXECUTION_MODE=CONTROLLED_LAB
+      - DATABASE_URL=sqlite:///./verifier.db
+      - SQLMAP_API_URL=http://sqlmap-api:8775
+      - DALFOX_PATH=dalfox
+      - TARGET_ALLOWLIST=localhost,127.0.0.1,juice-shop,localhost:3000,juice-shop:3000,dvwa,localhost:4280,dvwa:80
+      # AI_PROVIDER defaults to ollama (app/config.py). host.docker.internal
+      # reaches an Ollama instance running on the HOST machine, which is the
+      # common case ("ollama running locally", not containerized) -- set
+      # OLLAMA_HOST=http://ollama:11434 instead if you uncomment the bundled
+      # `ollama` service below.
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_MODEL=qwen2.5:7b-instruct
+      - TARGET_SERVICE_MAP=http://127.0.0.1:3000=juice-shop,http://127.0.0.1:4280=dvwa,http://juice-shop:3000=juice-shop,http://dvwa:80=dvwa
+      # Findings ingested from a scanner (ZAP/Burp) that ran on the HOST
+      # machine record host-facing URLs like http://localhost:4280/... --
+      # that's correct from the scanner's point of view, but unreachable
+      # from *inside* this container, where "localhost" means aegis-app
+      # itself, not the host and not the dvwa/juice-shop containers (see
+      # Normalizer.rewrite_target_host for the full explanation). This
+      # rewrites those addresses to the docker-compose service address at
+      # ingestion time, once, so every verifier downstream just works.
+      - TARGET_HOST_REWRITE_MAP=localhost:4280=dvwa:80,127.0.0.1:4280=dvwa:80,localhost:3000=juice-shop:3000,127.0.0.1:3000=juice-shop:3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - sqlmap-api
+      - juice-shop
+      - dvwa
+    networks:
+      - aegis-net
+
+  # SQLMap REST API Service
+  sqlmap-api:
+    image: secsi/sqlmap:latest
+    entrypoint: ["python", "sqlmapapi.py", "-s", "-H", "0.0.0.0", "-p", "8775"]
+    ports:
+      - "8775:8775"
+    networks:
+      - aegis-net
+
+  # Intentionally Vulnerable Testing Target #1 -- OWASP Juice Shop
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "3000:3000"
+    networks:
+      - aegis-net
+
+  # Intentionally Vulnerable Testing Target #2 -- DVWA
+  # Default creds admin/password; PHP_ERROR_REPORTING off so LFI/SQLi
+  # signatures in response bodies stay clean of noise. Set the DVWA
+  # security level to "low" from its Setup page before verifying, or
+  # sqlmap/loxs LFI checks will legitimately come back FALSE_POSITIVE at
+  # "impossible"/"high" security levels -- that's correct behavior, not
+  # a bug in this tool.
+  #
+  # IMPORTANT: vulnerables/web-dvwa bundles its own internal MySQL and
+  # stores everything -- the database, logins, and (critically) the
+  # security-level setting, which lives in PHP session state backed by
+  # this same DB -- inside the container's writable layer. With NO volume
+  # attached (as this was before), every `docker compose up
+  # --force-recreate` / rebuild silently wipes DVWA back to a blank,
+  # un-initialized state, invalidating every existing session and
+  # resetting security level back to default. This was mistaken for a
+  # verification-pipeline bug more than once this session -- a PHPSESSID
+  # that worked in one test run stopped working in the very next simply
+  # because the container had been recreated in between, with no visible
+  # sign of it from the app's side. Mounting a named volume for MySQL's
+  # data directory makes DVWA's state survive container recreation, the
+  # same way a real persistent target would.
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    ports:
+      - "4280:80"
+    environment:
+      - PHP_ERROR_REPORTING=off
+    volumes:
+      - dvwa_db_data:/var/lib/mysql
+    networks:
+      - aegis-net
+
+  # Optional: bundled local Ollama instead of a host install. Disabled by
+  # default because the setup this app targets runs Ollama on the host
+  # (see aegis-app's OLLAMA_HOST above) -- uncomment this block AND switch
+  # aegis-app's OLLAMA_HOST to http://ollama:11434 to use it instead.
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: aegis-ollama
+  #   restart: unless-stopped
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   healthcheck:
+  #     test: ["CMD", "ollama", "list"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #   networks:
+  #     - aegis-net
+
+networks:
+  aegis-net:
+    driver: bridge
+
+volumes:
+  dvwa_db_data:
+  # ollama_data:

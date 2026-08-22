@@ -1,0 +1,40 @@
+# Open Redirect classification ruleset. Same schema as sqli_rules.yaml --
+# see that file's header for condition syntax. Evidence produced by
+# app/hubs/_loxs_impl.py::LoxsAdapter.execute_open_redirect().
+
+vulnerability_type: OPEN_REDIRECT
+default_verdict: UNVERIFIABLE
+
+rules:
+  - id: missing_or_empty_evidence
+    when:
+      evidence_missing: true
+    verdict: UNVERIFIABLE
+
+  - id: parameter_binding_invalid
+    when:
+      parameter_binding_valid: false
+    verdict: UNVERIFIABLE
+
+  - id: execution_incomplete
+    any:
+      execution_status_not: SUCCESS
+      target_reachable: false
+      raw_output_parsed: false
+    verdict: UNVERIFIABLE
+
+  - id: vulnerability_confirmed
+    description: The application echoed an external canary host straight into a 3xx Location header, unvalidated.
+    when:
+      field_nonempty: findings
+    verdict: TRUE_POSITIVE
+
+  - id: verification_completed_negative
+    description: Scan finished cleanly; no payload was reflected into Location.
+    when:
+      verification_completed: true
+    verdict: FALSE_POSITIVE
+
+  - id: fallback_incomplete
+    when: {}
+    verdict: UNVERIFIABLE

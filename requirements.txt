@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+requests
+SQLAlchemy
+python-dotenv
+pytest
+google-generativeai
+ollama
+selenium
+webdriver-manager
+PyYAML

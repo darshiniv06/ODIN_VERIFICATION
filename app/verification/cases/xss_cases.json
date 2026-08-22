@@ -1,0 +1,50 @@
+[
+  {
+    "case_id": "XSS-001",
+    "vulnerability_type": "XSS",
+    "description": "HTML Context Reflection Probe",
+    "applicable_location": "query",
+    "strategy": "replace",
+    "payload": "xssprobe1337",
+    "expected_evidence": [
+      "xssprobe1337"
+    ],
+    "verification_criteria": "exact_reflection",
+    "safety_constraints": {
+      "max_requests": 3,
+      "read_only": true
+    }
+  },
+  {
+    "case_id": "XSS-002",
+    "vulnerability_type": "XSS",
+    "description": "HTML Tag Injection Reflection Probe",
+    "applicable_location": "query",
+    "strategy": "append",
+    "payload": "<xss_verify_tag>",
+    "expected_evidence": [
+      "<xss_verify_tag>"
+    ],
+    "verification_criteria": "unescaped_reflection",
+    "safety_constraints": {
+      "max_requests": 3,
+      "read_only": true
+    }
+  },
+  {
+    "case_id": "XSS-003",
+    "vulnerability_type": "XSS",
+    "description": "HTML Attribute Escape Probe",
+    "applicable_location": "query",
+    "strategy": "append",
+    "payload": "\"><xss_verify_attr>",
+    "expected_evidence": [
+      "\"><xss_verify_attr>"
+    ],
+    "verification_criteria": "unescaped_reflection",
+    "safety_constraints": {
+      "max_requests": 3,
+      "read_only": true
+    }
+  }
+]

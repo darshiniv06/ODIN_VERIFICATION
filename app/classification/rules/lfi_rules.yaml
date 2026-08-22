@@ -1,0 +1,41 @@
+# Local File Inclusion classification ruleset. Same schema as sqli_rules.yaml
+# -- see that file's header for condition syntax. Evidence produced by
+# app/hubs/_loxs_impl.py::LoxsAdapter.execute_lfi().
+
+vulnerability_type: LFI
+default_verdict: UNVERIFIABLE
+
+rules:
+  - id: missing_or_empty_evidence
+    when:
+      evidence_missing: true
+    verdict: UNVERIFIABLE
+
+  - id: parameter_binding_invalid
+    when:
+      parameter_binding_valid: false
+    verdict: UNVERIFIABLE
+
+  - id: execution_incomplete
+    description: Tool run failed, target was unreachable, or output couldn't be parsed.
+    any:
+      execution_status_not: SUCCESS
+      target_reachable: false
+      raw_output_parsed: false
+    verdict: UNVERIFIABLE
+
+  - id: vulnerability_confirmed
+    description: At least one known-file signature (e.g. /etc/passwd) matched in the response body.
+    when:
+      field_nonempty: findings
+    verdict: TRUE_POSITIVE
+
+  - id: verification_completed_negative
+    description: Scan finished cleanly with zero signature matches across all path-traversal payloads.
+    when:
+      verification_completed: true
+    verdict: FALSE_POSITIVE
+
+  - id: fallback_incomplete
+    when: {}
+    verdict: UNVERIFIABLE

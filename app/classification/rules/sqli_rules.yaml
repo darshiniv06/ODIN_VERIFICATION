@@ -1,0 +1,64 @@
+# SQL Injection classification ruleset.
+# Externalized from the hardcoded logic in app/classification/rule_engine.py::classify_sqli().
+# Consumed by the future YAML-driven RuleEngine (see PROJECT_SPEC.md §6/§8).
+#
+# Schema:
+#   rules: evaluated top-to-bottom, first match wins.
+#   when:  ALL conditions must hold (AND).
+#   any:   at least ONE condition must hold (OR). Mutually exclusive with `when`
+#          on the same rule.
+# Condition value forms:
+#   field: true/false        -> evidence[field] is that boolean
+#   field: "SOME_STRING"     -> evidence[field] == "SOME_STRING"
+#   field_not: "SOME_STRING" -> evidence[field] != "SOME_STRING"
+#   field_any_nonempty: [a, b] -> at least one of evidence[a]/evidence[b] is a
+#                                 non-empty list/truthy value
+
+vulnerability_type: SQL_INJECTION
+default_verdict: UNVERIFIABLE
+
+rules:
+  - id: missing_or_empty_evidence
+    description: No evidence dict was collected at all.
+    when:
+      evidence_missing: true
+    verdict: UNVERIFIABLE
+
+  - id: parameter_binding_invalid
+    description: Verifier could not safely bind the reported parameter to a live request.
+    when:
+      parameter_binding_valid: false
+    verdict: UNVERIFIABLE
+
+  - id: execution_incomplete
+    description: Tool run failed, target was unreachable, or output couldn't be parsed.
+    any:
+      execution_status_not: SUCCESS
+      target_reachable: false
+      raw_output_parsed: false
+    verdict: UNVERIFIABLE
+
+  - id: vulnerability_confirmed
+    description: Tool reported a positive detection, or returned at least one confirmed injection.
+    any:
+      vulnerability_detected: true
+      field_any_nonempty: [confirmed_injections, injections]
+    verdict: TRUE_POSITIVE
+
+  - id: verification_not_completed
+    description: No positive detection, and the scan never finished -- can't rule it out.
+    when:
+      verification_completed: false
+    verdict: UNVERIFIABLE
+
+  - id: lite_profile_negative
+    description: LITE profile found nothing, but LITE's technique/level coverage is too shallow to declare FALSE_POSITIVE.
+    when:
+      profile: LITE
+    verdict: LITE_INCONCLUSIVE
+
+  - id: full_profile_negative
+    description: FULL/AUTO profile completed with full technique coverage and found nothing.
+    when:
+      profile: FULL
+    verdict: FALSE_POSITIVE

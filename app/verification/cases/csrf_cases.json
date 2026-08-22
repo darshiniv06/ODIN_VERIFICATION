@@ -1,0 +1,44 @@
+[
+  {
+    "case_id": "CSRF-001",
+    "vulnerability_type": "CSRF",
+    "description": "Omit Anti-CSRF Token parameter",
+    "applicable_location": "body",
+    "strategy": "remove_param",
+    "payload": "csrf_token,token,xsrf_token,_csrf",
+    "expected_evidence": [],
+    "verification_criteria": "success_on_modification",
+    "safety_constraints": {
+      "max_requests": 2,
+      "read_only": false
+    }
+  },
+  {
+    "case_id": "CSRF-002",
+    "vulnerability_type": "CSRF",
+    "description": "Corrupt/Replace Anti-CSRF Token with arbitrary string",
+    "applicable_location": "body",
+    "strategy": "modify_param",
+    "payload": "ATTACKER_TOKEN_1337",
+    "expected_evidence": [],
+    "verification_criteria": "success_on_modification",
+    "safety_constraints": {
+      "max_requests": 2,
+      "read_only": false
+    }
+  },
+  {
+    "case_id": "CSRF-003",
+    "vulnerability_type": "CSRF",
+    "description": "State change request with missing Referer/Origin headers",
+    "applicable_location": "headers",
+    "strategy": "remove_headers",
+    "payload": "referer,origin",
+    "expected_evidence": [],
+    "verification_criteria": "success_on_modification",
+    "safety_constraints": {
+      "max_requests": 2,
+      "read_only": false
+    }
+  }
+]

@@ -1,0 +1,90 @@
+# CSRF classification ruleset.
+# Externalized from app/classification/rule_engine.py::classify_csrf().
+# CSRF evidence comes from two distinct sources, each with its own rule chain:
+#   - tool == "Wapiti"   -> automated crawl/scan evidence
+#   - anything else      -> manual HTTP probe sequence (baseline / omitted-token / modified-token)
+# `branch_on` selects which chain runs; within a chain the schema matches
+# sqli_rules.yaml / xss_rules.yaml.
+
+vulnerability_type: CSRF
+default_verdict: UNVERIFIABLE
+branch_on: tool
+
+common_gate:
+  # Applied before either branch, regardless of tool.
+  when:
+    parameter_binding_valid: false
+  verdict: UNVERIFIABLE
+  else_when:
+    any:
+      execution_status_not: SUCCESS
+      target_reachable: false
+      raw_output_parsed: false
+    verdict: UNVERIFIABLE
+
+branches:
+  Wapiti:
+    rules:
+      - id: vulnerability_confirmed
+        when:
+          field_nonempty: csrf_findings
+        verdict: TRUE_POSITIVE
+
+      - id: strict_false_positive_safety_check
+        description: >
+          All of these must hold before declaring FALSE_POSITIVE: scan completed,
+          request context preserved, session context available, the action was
+          confirmed state-changing, a meaningful crawl actually happened, and zero
+          csrf_findings were returned. Any one missing -> UNVERIFIABLE, never FALSE_POSITIVE.
+        when:
+          verification_completed: true
+          request_context_preserved: true
+          session_context_available: true
+          state_changing_indicated: true
+          crawl_completed: true
+          field_empty: csrf_findings
+        verdict: FALSE_POSITIVE
+
+      - id: fallback
+        when: {}
+        verdict: UNVERIFIABLE
+
+  default:
+    description: Manual HTTP probe sequence (baseline / omitted-token / modified-token replay).
+    rules:
+      - id: not_state_changing
+        when:
+          state_changing_indicated: false
+        verdict: FALSE_POSITIVE
+
+      - id: no_auth_required
+        when:
+          requires_authentication: false
+        verdict: FALSE_POSITIVE
+
+      - id: no_session_context
+        when:
+          session_context_available: false
+        verdict: UNVERIFIABLE
+
+      - id: baseline_failed
+        description: If the legitimate (token-included) request doesn't even succeed, nothing else is conclusive.
+        when:
+          baseline_action_success: false
+        verdict: UNVERIFIABLE
+
+      - id: token_bypass_succeeded
+        any:
+          omitted_token_action_success: true
+          modified_token_action_success: true
+        verdict: TRUE_POSITIVE
+
+      - id: token_bypass_confirmed_blocked
+        when:
+          omitted_token_action_success: false
+          modified_token_action_success: false
+        verdict: FALSE_POSITIVE
+
+      - id: fallback
+        when: {}
+        verdict: UNVERIFIABLE

@@ -1,0 +1,106 @@
+[
+  {
+    "title": "SQL Injection",
+    "vulnerability_type": "SQL_INJECTION",
+    "url": "http://127.0.0.1:5000/product?id=10&mock_sqli=true",
+    "method": "GET",
+    "parameter": "id",
+    "scanner": "ZAP",
+    "cweid": 89,
+    "evidence": "SQLite error signature detected by scanner",
+    "expected_verdict": "TRUE_POSITIVE",
+    "_note": "127.0.0.1:5000 + mock_sqli=true routes through SqlMapAdapter._execute_mock() when the real sqlmapapi isn't reachable, so this is deterministic without sqlmap installed."
+  },
+  {
+    "title": "SQL Injection",
+    "vulnerability_type": "SQL_INJECTION",
+    "url": "http://127.0.0.1:5000/product?id=10&mock_sqli=false",
+    "method": "GET",
+    "parameter": "id",
+    "scanner": "ZAP",
+    "cweid": 89,
+    "evidence": "Scanner-reported SQLi that does not actually replay",
+    "expected_verdict": "FALSE_POSITIVE"
+  },
+  {
+    "title": "SQL Injection",
+    "vulnerability_type": "SQL_INJECTION",
+    "url": "http://evil.untrusted-external-host.example.com/login?user=admin",
+    "method": "GET",
+    "parameter": "user",
+    "scanner": "Burp Suite",
+    "cweid": 89,
+    "evidence": "Out-of-scope target",
+    "expected_verdict": "UNVERIFIABLE",
+    "_note": "Not on TARGET_ALLOWLIST -> ScopePolicy blocks before any tool runs -> UNVERIFIABLE, deterministic anywhere."
+  },
+  {
+    "title": "Cross-Site Scripting (Reflected)",
+    "vulnerability_type": "XSS",
+    "url": "http://127.0.0.1:5000/search?q=test&mock_xss=true",
+    "method": "GET",
+    "parameter": "q",
+    "scanner": "ZAP",
+    "cweid": 79,
+    "evidence": "Reflected payload observed in response body",
+    "expected_verdict": "TRUE_POSITIVE",
+    "_note": "mock_xss=true routes through DalfoxAdapter._execute_mock(), deterministic without dalfox installed."
+  },
+  {
+    "title": "Cross-Site Scripting (Reflected)",
+    "vulnerability_type": "XSS",
+    "url": "http://127.0.0.1:5000/search?q=test&mock_xss=false",
+    "method": "GET",
+    "parameter": "q",
+    "scanner": "ZAP",
+    "cweid": 79,
+    "evidence": "Scanner flagged reflection, but output is HTML-encoded",
+    "expected_verdict": "FALSE_POSITIVE"
+  },
+  {
+    "title": "Cross-Site Scripting (Reflected)",
+    "vulnerability_type": "XSS",
+    "url": "http://evil.untrusted-external-host.example.com/search?q=test",
+    "method": "GET",
+    "parameter": "q",
+    "scanner": "Burp Suite",
+    "cweid": 79,
+    "evidence": "Out-of-scope target",
+    "expected_verdict": "UNVERIFIABLE"
+  },
+  {
+    "title": "Cross-Site Request Forgery",
+    "vulnerability_type": "CSRF",
+    "url": "http://127.0.0.1:5000/account/transfer",
+    "method": "POST",
+    "parameter": "amount",
+    "scanner": "ZAP",
+    "cweid": 352,
+    "evidence": "State-changing POST with no visible CSRF token",
+    "expected_verdict": "TRUE_POSITIVE",
+    "_note": "Wapiti has no built-in mock mode (see app/hubs/_wapiti_impl.py) -- this case only matches TRUE_POSITIVE on a machine with wapiti installed and a live vulnerable target. On tools-not-installed machines it correctly reports UNVERIFIABLE ('Wapiti executable is not installed'), which will show as a mismatch here -- that mismatch is expected and documents the gap rather than hiding it."
+  },
+  {
+    "title": "Cross-Site Request Forgery",
+    "vulnerability_type": "CSRF",
+    "url": "http://127.0.0.1:5000/account/settings",
+    "method": "POST",
+    "parameter": "email",
+    "scanner": "ZAP",
+    "cweid": 352,
+    "evidence": "Scanner flagged missing token but endpoint actually validates Origin",
+    "expected_verdict": "FALSE_POSITIVE",
+    "_note": "Same caveat as above -- requires a real wapiti install + live target to actually replay; expected to show UNVERIFIABLE (mismatch) otherwise."
+  },
+  {
+    "title": "Cross-Site Request Forgery",
+    "vulnerability_type": "CSRF",
+    "url": "http://evil.untrusted-external-host.example.com/transfer",
+    "method": "POST",
+    "parameter": "amount",
+    "scanner": "ZAP",
+    "cweid": 352,
+    "evidence": "Out-of-scope target",
+    "expected_verdict": "UNVERIFIABLE"
+  }
+]

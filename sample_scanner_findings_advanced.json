@@ -1,0 +1,238 @@
+[
+  {
+    "finding_id": "F-SQLI-001",
+    "scanner": "OWASP ZAP",
+    "title": "SQL Injection",
+    "severity": "Critical",
+    "confidence": "Medium",
+    "url": "http://dvwa/vulnerabilities/sqli/?id=1&Submit=Submit#",
+    "method": "GET",
+    "parameter": "id",
+    "cweid": 89,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "Parameter 'id' appears vulnerable via boolean-based blind injection.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-SQLI-002",
+    "scanner": "Burp Suite Pro",
+    "title": "Blind SQL Injection (time-based)",
+    "severity": "High",
+    "confidence": "Firm",
+    "url": "http://dvwa/vulnerabilities/sqli_blind/?id=1&Submit=Submit#",
+    "method": "GET",
+    "parameter": "id",
+    "cweid": 89,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "Response time increased significantly with SLEEP() payloads, suggesting time-based blind SQLi.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-SQLI-003",
+    "scanner": "OWASP ZAP",
+    "title": "SQL Injection in login form (POST body)",
+    "severity": "Critical",
+    "confidence": "Medium",
+    "url": "http://dvwa/login.php",
+    "method": "POST",
+    "parameter": "username",
+    "cweid": 89,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "Login form 'username' field appears vulnerable to authentication-bypass SQLi.",
+    "body": "username=admin&password=password&Login=Login"
+  },
+  {
+    "finding_id": "F-XSS-001",
+    "scanner": "Burp Suite Pro",
+    "title": "Cross-Site Scripting (Reflected)",
+    "severity": "High",
+    "confidence": "Firm",
+    "url": "http://dvwa/vulnerabilities/xss_r/?name=guest",
+    "method": "GET",
+    "parameter": "name",
+    "cweid": 79,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "Input reflected unescaped into the page body.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-XSS-002",
+    "scanner": "OWASP ZAP",
+    "title": "Cross-Site Scripting (Reflected) -- via POST",
+    "severity": "High",
+    "confidence": "Medium",
+    "url": "http://dvwa/vulnerabilities/xss_r/",
+    "method": "POST",
+    "parameter": "name",
+    "cweid": 79,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "Same reflected-XSS sink as F-XSS-001, submitted as a POST body parameter instead of a query string -- exercises the body_parameters path through the verifier/adapter chain rather than query_parameters.",
+    "body": "name=guest"
+  },
+  {
+    "finding_id": "F-XSS-CORR-001",
+    "scanner": "OWASP ZAP",
+    "title": "Cross-Site Scripting (Reflected) -- PLANTED FALSE POSITIVE",
+    "severity": "Medium",
+    "confidence": "Low",
+    "url": "http://dvwa/vulnerabilities/sqli_blind/?id=1&Submit=Submit#",
+    "method": "GET",
+    "parameter": "id",
+    "cweid": 79,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "An over-eager rule flagged the blind-SQLi page's 'id' parameter as XSS too -- this finding is intentionally mismatched (wrong vuln class for this endpoint) to prove the pipeline catches a bad scanner claim instead of rubber-stamping it. (sqli_blind's low.php only ever echoes a fixed 'User ID exists'/'User ID is MISSING' boolean message -- it never reflects the raw id value into the page at all, unlike the non-blind sqli page, which genuinely does echo 'ID: {\\$id}' unescaped and is therefore NOT a safe target for this planted-FP test.)",
+    "body": ""
+  },
+  {
+    "finding_id": "F-CSRF-001",
+    "scanner": "OWASP ZAP",
+    "title": "Cross-Site Request Forgery",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "url": "http://dvwa/vulnerabilities/csrf/?password_new=hacked123&password_conf=hacked123&Change=Change#",
+    "method": "GET",
+    "parameter": "password_new",
+    "cweid": 352,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "State-changing password reset endpoint has no anti-CSRF token.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-CSRF-002",
+    "scanner": "Burp Suite Pro",
+    "title": "Cross-Site Request Forgery -- PLANTED FALSE POSITIVE (auth-protected)",
+    "severity": "Medium",
+    "confidence": "Low",
+    "url": "http://dvwa/vulnerabilities/csrf/?password_new=hacked123&password_conf=hacked123&Change=Change#",
+    "method": "GET",
+    "parameter": "password_new",
+    "cweid": 352,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "AN_INTENTIONALLY_INVALID_OR_EXPIRED_COOKIE",
+      "security": "low"
+    },
+    "evidence": "Identical claim to F-CSRF-001, but replayed with a deliberately invalid/expired session cookie -- should be REJECTED (no valid session to forge against), demonstrating the direct-probe fallback correctly refusing to confirm without a working session rather than guessing.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-LFI-001",
+    "scanner": "Burp Suite Pro",
+    "title": "Local File Inclusion / Path Traversal",
+    "severity": "High",
+    "confidence": "Firm",
+    "url": "http://dvwa/vulnerabilities/fi/?page=include.php",
+    "method": "GET",
+    "parameter": "page",
+    "cweid": 22,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "'page' parameter accepts arbitrary file paths without validation.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-OPENREDIRECT-001",
+    "scanner": "OWASP ZAP",
+    "title": "Open Redirect",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "url": "http://juice-shop:3000/redirect?to=https://github.com/bkimminich/juice-shop",
+    "method": "GET",
+    "parameter": "to",
+    "cweid": 601,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {},
+    "evidence": "'to' parameter redirects to an externally-supplied URL without validation.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-OPENREDIRECT-002",
+    "scanner": "Burp Suite Pro",
+    "title": "Open Redirect -- PLANTED FALSE POSITIVE (allowlisted target)",
+    "severity": "Low",
+    "confidence": "Low",
+    "url": "http://juice-shop:3000/redirect?to=https://github.com/bkimminich/juice-shop",
+    "method": "GET",
+    "parameter": "to",
+    "cweid": 601,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {},
+    "evidence": "Same redirect sink as F-OPENREDIRECT-001, retested here to confirm the verdict is stable/reproducible across repeated runs against the same real endpoint -- not a coin flip.",
+    "body": ""
+  },
+  {
+    "finding_id": "F-CRLF-001",
+    "scanner": "Burp Suite Pro",
+    "title": "CRLF Injection / HTTP Response Splitting",
+    "severity": "Medium",
+    "confidence": "Tentative",
+    "url": "http://dvwa/set-lang.php?lang=en",
+    "method": "GET",
+    "parameter": "lang",
+    "cweid": 93,
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    },
+    "cookies": {
+      "PHPSESSID": "REPLACE_WITH_YOUR_DVWA_SESSION_COOKIE",
+      "security": "low"
+    },
+    "evidence": "Scanner claims 'lang' parameter is reflected into a response header without sanitization.",
+    "body": ""
+  }
+]

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odin — AI Vulnerability Verification System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <header class="topnav">
+            <div class="topnav-row">
+                <span class="topnav-wordmark">Odin</span>
+                <h2 id="page-title" class="sr-only">Dashboard</h2>
+                <div class="topnav-actions">
+                    <span class="system-status">
+                        <span class="status-indicator online"></span>
+                        <span id="status-label">System Active</span>
+                    </span>
+                    <button id="run-all-btn" class="btn btn-primary">Run Bulk Replay</button>
+                    <label for="ingest-file" class="btn btn-secondary">Upload Scan</label>
+                    <input type="file" id="ingest-file" accept=".json,.xml,.txt" style="display: none;">
+                    <button class="btn btn-secondary" onclick="clearAllFindings()" title="Clear all findings from database">Clear</button>
+                </div>
+            </div>
+            <nav class="topnav-menu">
+                <a href="#dashboard" class="menu-item active" data-page="dashboard-page">Dashboard</a>
+                <a href="#findings" class="menu-item" data-page="findings-page">Findings</a>
+                <a href="#queue" class="menu-item" data-page="queue-page">Queue</a>
+                <a href="#evidence" class="menu-item" data-page="evidence-page">Evidence Logs</a>
+                <a href="#reports" class="menu-item" data-page="reports-page">Reports</a>
+                <a href="#scorecard" class="menu-item" data-page="scorecard-page">Scorecard</a>
+                <a href="#privacy" class="menu-item" data-page="privacy-page">Privacy Audit</a>
+                <a href="#targets" class="menu-item" data-page="targets-page">Targets</a>
+                <a href="#tools" class="menu-item" data-page="tools-page">Integrations</a>
+                <a href="#architecture" class="menu-item" data-page="architecture-page">Architecture</a>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Dashboard Page: bento grid, cell spans driven by information
+                 density (see app/static/styles.css .bento-grid). -->
+            <section id="dashboard-page" class="page-view active bento-grid" aria-label="Odin triage dashboard">
+
+                <!-- Hero cell: reduction-rate metric as a big number + animated arc, not a donut chart -->
+                <div class="bento-cell bento-hero" style="grid-area: hero;">
+                    <p class="bento-eyebrow">FALSE POSITIVES KILLED</p>
+                    <div class="hero-metric-row">
+                        <div class="hero-arc-wrap">
+                            <svg viewBox="0 0 120 120" class="hero-arc" aria-hidden="true">
+                                <circle cx="60" cy="60" r="52" class="hero-arc-track"></circle>
+                                <circle cx="60" cy="60" r="52" class="hero-arc-fill" id="hero-arc-fill"></circle>
+                            </svg>
+                            <span class="hero-arc-number" id="stat-reduction">--%</span>
+                        </div>
+                        <div class="hero-metric-detail">
+                            <div class="hero-detail-row"><span id="stat-total" class="skeleton-value">--</span><span class="hero-detail-label">findings ingested</span></div>
+                            <div class="hero-detail-row"><span id="stat-fp" class="skeleton-value text-danger">--</span><span class="hero-detail-label">confirmed false positives</span></div>
+                            <div class="hero-detail-row"><span id="stat-pending" class="skeleton-value text-muted">--</span><span class="hero-detail-label">still queued</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wide cell: verdict counts as simple clickable chips -->
+                <div class="bento-cell bento-status" style="grid-area: status;">
+                    <p class="bento-eyebrow">VERDICT BREAKDOWN</p>
+                    <div class="status-chip-row" id="status-chip-row" role="group" aria-label="Verification status breakdown, click a chip to filter findings">
+                        <!-- Populated dynamically: 4 clickable chips -->
+                    </div>
+                </div>
+
+                <!-- Tall cell: live verification queue -->
+                <div class="bento-cell bento-queue" style="grid-area: queue;">
+                    <p class="bento-eyebrow">LIVE QUEUE</p>
+                    <div class="mini-queue-list" id="mini-queue-list">
+                        <p class="text-muted" style="font-size:12px;">Queue idle. Upload findings or run bulk replay to populate.</p>
+                    </div>
+                </div>
+
+                <!-- Small cells: per-vuln-type mini-grid, severity-tinted -->
+                <div class="bento-cell bento-vulns" style="grid-area: vulns;">
+                    <p class="bento-eyebrow">VULNERABILITY CLASSES</p>
+                    <div class="vuln-mini-grid" id="vuln-mini-grid">
+                        <!-- Populated dynamically: 6 vuln-type mini cells -->
+                    </div>
+                </div>
+
+                <!-- Needs-review cell: discrepancy-detector output, visually flagged/urgent -->
+                <div class="bento-cell bento-review" id="bento-review-cell" style="grid-area: review;">
+                    <p class="bento-eyebrow">⚠ NEEDS REVIEW</p>
+                    <span class="review-count" id="stat-needs-review">0</span>
+                    <p class="review-sub">Findings where the independent LLM second-opinion disagreed with the Rule Engine verdict.</p>
+                </div>
+            </section>
+
+            <!-- Findings Page -->
+            <section id="findings-page" class="page-view">
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <input type="text" id="finding-search" placeholder="Search by ID, URL, title...">
+                    </div>
+                    <div class="filters">
+                        <select id="filter-type">
+                            <option value="">All Types</option>
+                            <option value="SQL_INJECTION">SQL Injection</option>
+                            <option value="XSS">XSS</option>
+                            <option value="CSRF">CSRF</option>
+                            <option value="UNKNOWN">Other</option>
+                        </select>
+                        <select id="filter-severity">
+                            <option value="">All Severities</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <select id="filter-status">
+                            <option value="">All Statuses</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="TRUE_POSITIVE">True Positive</option>
+                            <option value="FALSE_POSITIVE">False Positive</option>
+                            <option value="UNVERIFIABLE">Unverifiable</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Finding</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Scanner</th>
+                                <th>Target</th>
+                                <th>Verification</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="findings-table-body">
+                            <!-- Populated Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Detailed Finding Page -->
+            <section id="finding-detail-page" class="page-view">
+                <div class="back-nav">
+                    <button class="btn btn-link" id="back-to-findings-btn">← Back to Findings</button>
+                </div>
+                <div class="detail-header">
+                    <div>
+                        <h2 id="detail-title">SQL Injection</h2>
+                        <p class="text-muted" id="detail-subtitle">Finding F-001</p>
+                    </div>
+                    <div id="detail-badge-container">
+                        <!-- Badge injected -->
+                    </div>
+                </div>
+
+                <div class="detail-overview-grid">
+                    <div class="overview-list-card">
+                        <h3>Vulnerability Metadata</h3>
+                        <table class="meta-table">
+                            <tr>
+                                <td>Severity</td>
+                                <td id="meta-severity" class="text-danger">High</td>
+                            </tr>
+                            <tr>
+                                <td>Scanner</td>
+                                <td id="meta-scanner">OWASP ZAP</td>
+                            </tr>
+                            <tr>
+                                <td>Confidence</td>
+                                <td id="meta-confidence">High</td>
+                            </tr>
+                            <tr>
+                                <td>Target URL</td>
+                                <td id="meta-url" class="code-font">http://localhost:3000/product</td>
+                            </tr>
+                            <tr>
+                                <td>Parameter</td>
+                                <td id="meta-parameter" class="code-font">id</td>
+                            </tr>
+                            <tr>
+                                <td>Verifier Engine</td>
+                                <td id="meta-verifier">SQLiVerifier (SQLMap)</td>
+                            </tr>
+                        </table>
+                        <div id="mode-selector-container" style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+                            <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 6px;">⚙️ SQLi Verification Profile Mode:</label>
+                            <div style="display: flex; gap: 12px; font-size: 12px;">
+                                <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                    <input type="radio" name="sqli-mode" value="LITE" checked>
+                                    <span><strong>Lite Scan</strong> (Fast BEU)</span>
+                                </label>
+                                <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                    <input type="radio" name="sqli-mode" value="FULL">
+                                    <span><strong>Full Scan</strong> (Broader)</span>
+                                </label>
+                                <label style="cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                    <input type="radio" name="sqli-mode" value="AUTO">
+                                    <span><strong>Auto Escalate</strong> (Lite → Full)</span>
+                                </label>
+                            </div>
+                            <small class="text-muted" style="display: block; margin-top: 4px; font-size: 11px;">Lite tests fast BEU techniques. Full tests broader techniques if Lite is inconclusive.</small>
+                        </div>
+                        <div class="action-row" style="margin-top: 15px;">
+                            <button id="verify-now-btn" class="btn btn-primary" style="width: 100%;">⚡ Execute Live Replay</button>
+                        </div>
+                    </div>
+                    <div class="overview-desc-card">
+                        <h3>Description / Scanner Evidence</h3>
+                        <p id="meta-description" class="text-muted" style="line-height: 1.6;"></p>
+                    </div>
+                </div>
+
+                <div class="detail-tabs">
+                    <div class="tabs-nav">
+                        <button class="tab-btn active" data-tab="tab-request">HTTP Context</button>
+                        <button class="tab-btn" data-tab="tab-pipeline">Verification Pipeline</button>
+                        <button class="tab-btn" data-tab="tab-evidence">Evidence Analyzed</button>
+                        <button class="tab-btn" data-tab="tab-ai">🤖 AI Analysis</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="tab-request">
+                        <div class="code-sections-grid">
+                            <div>
+                                <h4>Original Scanner Request</h4>
+                                <pre><code id="code-orig-request">GET /product?id=10 HTTP/1.1
+Host: localhost:3000</code></pre>
+                            </div>
+                            <div>
+                                <h4>Verification Test Request</h4>
+                                <pre><code id="code-verify-request">GET /product?id=10' UNION SELECT...</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-pipeline">
+                        <h4>Automated Replay Pipeline Sequence</h4>
+                        <div class="pipeline-flow" id="pipeline-steps-container">
+                            <!-- Steps generated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-evidence">
+                        <div class="evidence-panel">
+                            <div class="evidence-summary-card">
+                                <h4 style="margin-top:0;">Deterministic Evidence Verification</h4>
+                                <table class="meta-table">
+                                    <tr>
+                                        <td>Verification Status</td>
+                                        <td id="evidence-status" style="font-weight:600;">TRUE_POSITIVE</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Execution Status</td>
+                                        <td id="evidence-exec">Completed</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Execution Time</td>
+                                        <td id="evidence-time">0.85s</td>
+                                    </tr>
+                                    <tr>
+                                        <td>OWASP Top 10 (2021)</td>
+                                        <td id="evidence-owasp">N/A</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CWE</td>
+                                        <td id="evidence-cwe">N/A</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Cross-Verifier Corroboration</td>
+                                        <td id="evidence-corroboration">Not applicable</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="evidence-details-card">
+                                <h4>Analysis Verdict Log</h4>
+                                <pre><code id="evidence-verdict-log">No evidence logged.</code></pre>
+                            </div>
+                            <div class="evidence-details-card" id="poc-screenshot-card" style="display:none;">
+                                <h4>XSS PoC Screenshot (Selenium DOM Execution)</h4>
+                                <img id="poc-screenshot-img" src="" alt="XSS PoC screenshot" style="max-width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-ai">
+                        <div class="ai-box">
+                            <div class="ai-header">
+                                <span class="ai-avatar">🤖</span>
+                                <h4>AI Explainer Assistant</h4>
+                            </div>
+                            <div class="ai-body" id="ai-commentary">
+                                <p class="text-muted">No AI commentary available. Execute verification to generate AI-assisted analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Verification Queue Page -->
+            <section id="queue-page" class="page-view">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Finding ID</th>
+                                <th>Title</th>
+                                <th>Vulnerability Type</th>
+                                <th>Verifier Engine</th>
+                                <th>Assigned Tool</th>
+                                <th>Replay Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queue-table-body">
+                            <!-- Populated Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Evidence Page -->
+            <section id="evidence-page" class="page-view">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Finding ID</th>
+                                <th>Verifier</th>
+                                <th>Tool</th>
+                                <th>Target Endpoint</th>
+                                <th>Execution</th>
+                                <th>Classification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body">
+                            <!-- Populated Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports Page -->
+            <section id="reports-page" class="page-view">
+                <div class="report-actions-bar">
+                    <button class="btn btn-secondary" id="print-report-btn">🖨️ Print / Save PDF</button>
+                    <button class="btn btn-primary" id="download-report-btn">📥 Download Markdown</button>
+                </div>
+                
+                <div class="report-paper-container" id="report-view-container">
+                    <!-- Report Header -->
+                    <div class="report-header-sheet">
+                        <div class="report-brand">
+                            <span class="brand-logo">🛡️</span>
+                            <div class="brand-name">
+                                <h2>Odin</h2>
+                                <p>AI Vulnerability Verification System</p>
+                            </div>
+                        </div>
+                        <div class="report-meta">
+                            <h1>Security Verification Report</h1>
+                            <div class="meta-grid">
+                                <div><strong>Report ID:</strong> <span id="rep-id">N/A</span></div>
+                                <div><strong>Generated:</strong> <span id="rep-date">N/A</span></div>
+                                <div><strong>Scanners:</strong> <span id="rep-scanners">N/A</span></div>
+                                <div><strong>Total Findings:</strong> <span id="rep-total">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Report Summary Cards -->
+                    <div class="report-section">
+                        <h3>1. Executive Summary Metrics</h3>
+                        <div class="report-stats-grid">
+                            <div class="report-stat-card">
+                                <span class="stat-label">Total Ingested</span>
+                                <span class="stat-value" id="rep-stat-total">0</span>
+                            </div>
+                            <div class="report-stat-card tp">
+                                <span class="stat-label">True Positive (TP)</span>
+                                <span class="stat-value text-success" id="rep-stat-tp">0</span>
+                            </div>
+                            <div class="report-stat-card fp">
+                                <span class="stat-label">False Positive (FP)</span>
+                                <span class="stat-value text-danger" id="rep-stat-fp">0</span>
+                            </div>
+                            <div class="report-stat-card unv">
+                                <span class="stat-label">Unverifiable</span>
+                                <span class="stat-value text-warning" id="rep-stat-unv">0</span>
+                            </div>
+                            <div class="report-stat-card pending">
+                                <span class="stat-label">Pending</span>
+                                <span class="stat-value text-muted" id="rep-stat-pending">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts / Distribution Row -->
+                    <div class="report-section-grid">
+                        <div class="report-section-col">
+                            <h3>2. Vulnerability Type Distribution</h3>
+                            <div class="bar-chart-container" id="rep-vuln-bars">
+                                <!-- Dynamically populated -->
+                            </div>
+                        </div>
+                        <div class="report-section-col">
+                            <h3>3. Verification Outcome Overview</h3>
+                            <div class="bar-chart-container" id="rep-status-bars">
+                                <!-- Dynamically populated -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- False Positive Reduction Section -->
+                    <div class="report-section">
+                        <h3>4. False Positive & Noise Reduction Analysis</h3>
+                        <div class="fp-analysis-box">
+                            <div class="fp-metric-card">
+                                <span class="fp-rate-value" id="rep-fp-rate">0%</span>
+                                <span class="fp-rate-label">Noise Reduction</span>
+                            </div>
+                            <div class="fp-details-content">
+                                <p>Total scanner warnings rejected: <strong id="rep-fp-count">0</strong> findings.</p>
+                                <h4>Reasons for Rejection / Filtered Findings:</h4>
+                                <ul class="rejection-reasons-list" id="rep-reasons-list">
+                                    <li class="text-muted">No false positives identified in this assessment.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Findings Table Section -->
+                    <div class="report-section">
+                        <h3>5. Ingested & Verified Findings Inventory</h3>
+                        <div class="table-container">
+                            <table class="report-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Vulnerability Type</th>
+                                        <th>Severity</th>
+                                        <th>Scanner</th>
+                                        <th>Engine</th>
+                                        <th>Status</th>
+                                        <th>Confidence</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rep-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Detailed Findings Evidence Log -->
+                    <div class="report-section">
+                        <h3>6. Granular Vulnerability Details & Evidence Logs</h3>
+                        <p class="section-subtitle text-muted">Click on a finding header to expand its technical verification logs, replayed request context, and tool output signatures.</p>
+                        <div class="report-findings-accordion" id="rep-accordion-container">
+                            <!-- Dynamic Accordion Items -->
+                        </div>
+                    </div>
+                    
+                    <!-- Conclusion Section -->
+                    <div class="report-section">
+                        <h3>7. Conclusion & Recommendation</h3>
+                        <div class="conclusion-box">
+                            <p id="rep-conclusion-text">Loading conclusion...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scanner Scorecard Page -->
+            <section id="scorecard-page" class="page-view">
+                <div class="card">
+                    <div class="card-header"><h3>False-Positive Rate by Source Scanner</h3></div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Scanner</th><th>Total</th><th>Verified</th><th>True Positive</th><th>False Positive</th><th>Unverifiable</th><th>FP Rate</th></tr>
+                        </thead>
+                        <tbody id="scorecard-scanner-body"></tbody>
+                    </table>
+                </div>
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header"><h3>False-Positive Rate by Verifier Tool</h3></div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Verifier Tool</th><th>Total</th><th>Verified</th><th>True Positive</th><th>False Positive</th><th>Unverifiable</th><th>FP Rate</th></tr>
+                        </thead>
+                        <tbody id="scorecard-tool-body"></tbody>
+                    </table>
+                </div>
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header"><h3>Scanner &times; Vulnerability Class Breakdown</h3></div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Scanner</th><th>Vulnerability Type</th><th>Total</th><th>True Positive</th><th>False Positive</th><th>Unverifiable</th><th>FP Rate</th></tr>
+                        </thead>
+                        <tbody id="scorecard-cross-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Privacy / Redaction Audit Page -->
+            <section id="privacy-page" class="page-view">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Zero-Exfiltration Audit Log -- "What The AI Saw"</h3>
+                        <p class="text-muted" style="margin-top: 6px;">
+                            Every payload sent to the local Ollama model is sanitized by the same
+                            secret-redacting log sanitizer used for the live console stream before
+                            it ever leaves this process. This page proves that claim by showing the
+                            exact redacted JSON that was actually transmitted, per finding -- not
+                            just asserting it.
+                        </p>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Finding ID</th><th>Vulnerability Type</th><th>Redacted Fields</th><th>Timestamp</th><th></th></tr>
+                        </thead>
+                        <tbody id="privacy-audit-body"></tbody>
+                    </table>
+                </div>
+                <div class="card" id="privacy-detail-card" style="margin-top: 24px; display:none;">
+                    <div class="card-header"><h3>Payload Sent to LLM</h3></div>
+                    <pre><code id="privacy-detail-json" class="terminal-output">Select a row above to inspect the exact sanitized payload sent to the LLM.</code></pre>
+                </div>
+            </section>
+
+            <!-- Tools Page -->
+            <section id="tools-page" class="page-view">
+                <div class="tools-grid">
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <div class="tool-logo">🛠️</div>
+                            <div>
+                                <h3>SQLMap</h3>
+                                <span class="badge badge-success" id="tool-status-sqlmap">Checking...</span>
+                            </div>
+                        </div>
+                        <p class="text-muted">Verifies SQL Injection. Programmatic integration using SQLMap REST API server (sqlmapapi.py).</p>
+                        <div class="tool-meta">
+                            <span>Integration: <strong>REST API</strong></span>
+                            <span>Target: <strong>Local/Authorized</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <div class="tool-logo">🦊</div>
+                            <div>
+                                <h3>Dalfox</h3>
+                                <span class="badge badge-success" id="tool-status-dalfox">Checking...</span>
+                            </div>
+                        </div>
+                        <p class="text-muted">Verifies Cross-Site Scripting (XSS). Invoked via subprocess adapter executing compiled Go utility.</p>
+                        <div class="tool-meta">
+                            <span>Integration: <strong>Adapter</strong></span>
+                            <span>Target: <strong>Local/Authorized</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <div class="tool-logo">🛡️</div>
+                            <div>
+                                <h3>CSRF Verifier (Wapiti)</h3>
+                                <span class="badge badge-success" id="tool-status-csrf">Checking...</span>
+                            </div>
+                        </div>
+                        <p class="text-muted">Verifies CSRF via Wapiti when installed, otherwise falls back to a direct token-omission/tamper probe -- CSRF verification works either way.</p>
+                        <div class="tool-meta">
+                            <span>Integration: <strong>Wapiti + Custom Verifier</strong></span>
+                            <span>Target: <strong>Local/Authorized</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="tool-card">
+                        <div class="tool-card-header">
+                            <div class="tool-logo">🧬</div>
+                            <div>
+                                <h3>Loxs (native)</h3>
+                                <span class="badge badge-success" id="tool-status-loxs">Checking...</span>
+                            </div>
+                        </div>
+                        <p class="text-muted">Native Python reimplementation of loxs.py's techniques -- verifies LFI, Open Redirect, and CRLF Injection, and corroborates confirmed SQLi/XSS as a second, independent opinion.</p>
+                        <div class="tool-meta">
+                            <span>Integration: <strong>In-process (no subprocess)</strong></span>
+                            <span>Selenium/Chromium: <strong id="tool-status-loxs-selenium">Checking...</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Targets Page -->
+            <section id="targets-page" class="page-view">
+                <div class="header-action-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <h2 style="margin: 0; font-family: var(--font-display);">Target Management</h2>
+                        <p class="text-muted" style="margin-top: 4px;">Register and manage authorized local and remote testing target environments.</p>
+                    </div>
+                    <button class="btn btn-primary" id="open-add-target-btn" onclick="openAddTargetModal()">➕ Add Target</button>
+                </div>
+
+                <div class="active-target-banner" id="active-target-banner" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 14px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-weight: 700; color: #38bdf8; font-size: 13px; text-transform: uppercase;">Active Target Context:</span>
+                        <strong id="active-target-name" style="margin-left: 10px; font-size: 15px;">Loading...</strong>
+                        <span id="active-target-url" class="code-span" style="margin-left: 10px; font-size: 13px;"></span>
+                    </div>
+                    <span id="active-target-type" class="badge badge-warning">--</span>
+                </div>
+
+                <div class="tools-grid" id="targets-grid-container">
+                    <!-- Target Cards Populated Dynamically -->
+                </div>
+            </section>
+
+            <!-- Architecture Page -->
+            <section id="architecture-page" class="page-view">
+                <div class="architecture-flow-container">
+                    <h3>System Architecture Diagram</h3>
+                    <p class="text-muted">The ODIN system utilizes a strict modular sequence to ingest, normalize, authorize, verify, classify, and explain scanner alerts. The LLM acts strictly as a reasoning explainer, decoupled from execution.</p>
+                    
+                    <div class="arch-flow">
+                        <div class="arch-step">
+                            <span class="step-num">1</span>
+                            <strong>Ingestion Parsers</strong>
+                            <p>Parses raw ZAP/Burp finding outputs</p>
+                        </div>
+                        <div class="arch-arrow">⬇️</div>
+                        <div class="arch-step">
+                            <span class="step-num">2</span>
+                            <strong>Normalizer</strong>
+                            <p>Standardizes metadata & maps CWE taxonomy</p>
+                        </div>
+                        <div class="arch-arrow">⬇️</div>
+                        <div class="arch-step">
+                            <span class="step-num">3</span>
+                            <strong>VerificationRequest</strong>
+                            <p>Builds structured request containers</p>
+                        </div>
+                        <div class="arch-arrow">⬇️</div>
+                        <div class="arch-step">
+                            <span class="step-num">4</span>
+                            <strong>Verification Orchestrator</strong>
+                            <p>Routes request to the appropriate verifier class</p>
+                        </div>
+                        <div class="arch-arrow">⬇️</div>
+                        <div class="arch-step-branch">
+                            <div class="branch-col">
+                                <strong>SQLi Verifier</strong>
+                                <p>SQLMap REST Adapter</p>
+                            </div>
+                            <div class="branch-col">
+                                <strong>XSS Verifier</strong>
+                                <p>Dalfox CLI Adapter</p>
+                            </div>
+                            <div class="branch-col">
+                                <strong>CSRF Verifier</strong>
+                                <p>Custom HTTP Replay</p>
+                            </div>
+                        </div>
+                        <div class="arch-arrow">⬇️</div>
+                        <div class="arch-step">
+                            <span class="step-num">5</span>
+                            <strong>Harness & Scope Policy</strong>
+                            <p>Ensures target host fits strict lab boundaries</p>
+                        </div>
+                        <div class="arch-arrow">⬇️</div>
+                        <div class="arch-step">
+                            <span class="step-num">6</span>
+                            <strong>Rule Engine</strong>
+                            <p>Applies deterministic status classifications</p>
+                        </div>
+                        <div class="arch-arrow">⬇️</div>
+                        <div class="arch-step highlight">
+                            <span class="step-num">7</span>
+                            <strong>AI Explainer Layer</strong>
+                            <p>Decoupled analysis summary generation</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Target Modal -->
+    <div id="add-target-modal" class="console-modal" style="display: none;">
+        <div class="console-modal-content" style="max-width: 600px; height: auto;">
+            <div class="console-header">
+                <div class="console-title">
+                    <span class="console-icon">🎯</span>
+                    <h3>ADD AUTHORIZED TARGET</h3>
+                </div>
+                <button id="add-target-close-btn" class="console-btn-close" onclick="hideAddTargetModal()">&times;</button>
+            </div>
+            <form id="add-target-form" onsubmit="submitAddTargetForm(event)" style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Target Name:</label>
+                    <input type="text" id="target-input-name" required placeholder="e.g. My Remote Test App" style="width: 100%; padding: 10px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #fff;">
+                </div>
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Target Base URL (HTTP/HTTPS only):</label>
+                    <input type="text" id="target-input-url" required placeholder="http://127.0.0.1:3000 or https://example.test" style="width: 100%; padding: 10px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #fff;">
+                </div>
+                <div>
+                    <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px;">Target Environment Type:</label>
+                    <select id="target-input-type" style="width: 100%; padding: 10px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; color: #fff;">
+                        <option value="LOCAL">LOCAL (Localhost / Lab Target)</option>
+                        <option value="REMOTE">REMOTE (Remote Authorized Site)</option>
+                    </select>
+                </div>
+                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 6px; padding: 12px;">
+                    <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 12px; cursor: pointer;">
+                        <input type="checkbox" id="target-input-auth" required style="margin-top: 2px;">
+                        <span><strong>Authorization Acknowledgement:</strong> I confirm I am explicitly authorized to conduct security verification testing against this target.</span>
+                    </label>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
+                    <button type="button" id="add-target-cancel-btn" class="btn btn-outline" onclick="hideAddTargetModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save & Probe Reachability</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Live Verification Console Modal -->
+    <div id="live-console-modal" class="console-modal" style="display: none;">
+        <div class="console-modal-content">
+            <div class="console-header">
+                <div class="console-title">
+                    <span class="console-icon">🖥️</span>
+                    <h3>LIVE VERIFICATION CONSOLE</h3>
+                    <span id="console-finding-id" class="badge badge-outline">F-000</span>
+                    <span id="console-tool-badge" class="badge badge-info">Tool</span>
+                </div>
+                <div class="console-controls">
+                    <span id="console-status-indicator" class="console-status running">
+                        <span class="pulse-dot"></span> RUNNING
+                    </span>
+                    <button id="console-close-btn" class="console-btn-close">&times;</button>
+                </div>
+            </div>
+            <div class="console-meta-bar">
+                <div class="meta-item">Target: <span id="console-target-url" class="code-span">-</span></div>
+                <div class="meta-item">Method: <span id="console-http-method" class="code-span">-</span></div>
+                <div class="meta-item">Parameter: <span id="console-param" class="code-span">-</span></div>
+            </div>
+            <div id="console-terminal-body" class="console-terminal-body">
+                <div class="terminal-welcome">
+                    [SYSTEM] Live Verification Stream Initialized. Awaiting tool execution output...
+                </div>
+            </div>
+            <div class="console-footer">
+                <div id="console-verdict-banner" class="console-verdict-banner" style="display: none;">
+                    Final Verdict: <strong id="console-verdict-text">-</strong>
+                </div>
+                <div class="console-actions">
+                    <button id="console-autoscroll-toggle" class="btn btn-sm btn-outline active">📜 Auto-scroll: ON</button>
+                    <button id="console-clear-btn" class="btn btn-sm btn-outline">🧹 Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic JS -->
+    <script src="app.js?v=1.0.6"></script>
+</body>
+</html>

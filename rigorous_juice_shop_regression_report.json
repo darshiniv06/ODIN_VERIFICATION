@@ -1,0 +1,1488 @@
+{
+  "environment": {
+    "juice_shop_reachable": true,
+    "dalfox_version": "Error running version: Command '['C:\\\\Users\\\\somis\\\\.gemini\\\\antigravity\\\\scratch\\\\ai_vuln_verifier\\\\tools\\\\dalfox\\\\dalfox.exe', 'version']' timed out after 5 seconds",
+    "sqlmap_version": "Error: Command '['C:\\\\Users\\\\somis\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', 'C:\\\\Users\\\\somis\\\\.gemini\\\\antigravity\\\\scratch\\\\ai_vuln_verifier\\\\tools\\\\sqlmap\\\\sqlmap.py', '--version']' timed out after 5 seconds",
+    "dalfox_path": "C:\\Users\\somis\\.gemini\\antigravity\\scratch\\ai_vuln_verifier\\tools\\dalfox\\dalfox.exe",
+    "sqlmap_path": "C:\\Users\\somis\\.gemini\\antigravity\\scratch\\ai_vuln_verifier\\tools\\sqlmap",
+    "sqlmap_api_url": "http://127.0.0.1:8775",
+    "sqlmap_api_status": "ALREADY_RUNNING"
+  },
+  "test_matrix_results": [
+    {
+      "test_case_id": "TC-SQLI-01",
+      "description": "Real SQLi Vulnerable Endpoint (POST /rest/user/login, email)",
+      "type": "SQL_INJECTION",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "SQL Injection",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": "email",
+        "body": "{\"email\":\"admin@juice-sh.op' OR 1=1--\",\"password\":\"foo\"}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": true,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": true
+      },
+      "verification": {
+        "tool": "SQLMap",
+        "real_tool_executed": true,
+        "parameter_binding_valid": true,
+        "original_parameter": "email",
+        "tested_parameter": "email",
+        "parameter_binding_reason": "Parameter binding valid.",
+        "execution_status": "SUCCESS",
+        "verification_completed": true,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "profile": "LITE",
+        "tool": "SQLMap",
+        "execution_status": "SUCCESS",
+        "target": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": "email",
+        "target_reachable": true,
+        "verification_completed": true,
+        "raw_output_parsed": true,
+        "parameter_tested": true,
+        "vulnerability_detected": true,
+        "confirmed_injections": [
+          {
+            "parameter": "JSON email",
+            "place": "(custom) POST",
+            "dbms": "Sqlite",
+            "technique": "boolean-based blind",
+            "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+            "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+            "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+          }
+        ],
+        "conclusive": true,
+        "techniques_tested": "BEU",
+        "evidence": [
+          {
+            "parameter": "JSON email",
+            "place": "(custom) POST",
+            "dbms": "Sqlite",
+            "technique": "boolean-based blind",
+            "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+            "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+            "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+          }
+        ],
+        "failure_reason": null,
+        "logs": "[INFO] testing connection to the target URL\n[INFO] testing SQLite\n[INFO] confirming SQLite\n[INFO] actively fingerprinting SQLite\n[INFO] the back-end DBMS is SQLite\n[INFO] fetched data logged to text files under 'C:\\Users\\somis\\AppData\\Local\\sqlmap\\output\\127.0.0.1'",
+        "injections": [
+          {
+            "parameter": "JSON email",
+            "place": "(custom) POST",
+            "dbms": "Sqlite",
+            "technique": "boolean-based blind",
+            "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+            "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+            "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+          }
+        ],
+        "task_id": "705c24c96d02474e",
+        "details": "SQL Injection confirmed on parameter: JSON email (LITE scan)",
+        "parameter_binding_valid": true,
+        "original_parameter": "email",
+        "tested_parameter": "email",
+        "parameter_binding_reason": "Parameter binding valid.",
+        "selected_mode": "LITE",
+        "executed_mode": "LITE",
+        "escalated": false,
+        "executions": [
+          {
+            "profile": "LITE",
+            "tool": "SQLMap",
+            "execution_status": "SUCCESS",
+            "target": "http://127.0.0.1:3000/rest/user/login",
+            "method": "POST",
+            "parameter": "email",
+            "target_reachable": true,
+            "verification_completed": true,
+            "raw_output_parsed": true,
+            "parameter_tested": true,
+            "vulnerability_detected": true,
+            "confirmed_injections": [
+              {
+                "parameter": "JSON email",
+                "place": "(custom) POST",
+                "dbms": "Sqlite",
+                "technique": "boolean-based blind",
+                "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+                "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+                "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+              }
+            ],
+            "conclusive": true,
+            "techniques_tested": "BEU",
+            "evidence": [
+              {
+                "parameter": "JSON email",
+                "place": "(custom) POST",
+                "dbms": "Sqlite",
+                "technique": "boolean-based blind",
+                "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+                "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+                "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+              }
+            ],
+            "failure_reason": null,
+            "logs": "[INFO] testing connection to the target URL\n[INFO] testing SQLite\n[INFO] confirming SQLite\n[INFO] actively fingerprinting SQLite\n[INFO] the back-end DBMS is SQLite\n[INFO] fetched data logged to text files under 'C:\\Users\\somis\\AppData\\Local\\sqlmap\\output\\127.0.0.1'",
+            "injections": [
+              {
+                "parameter": "JSON email",
+                "place": "(custom) POST",
+                "dbms": "Sqlite",
+                "technique": "boolean-based blind",
+                "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+                "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+                "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+              }
+            ],
+            "task_id": "705c24c96d02474e",
+            "details": "SQL Injection confirmed on parameter: JSON email (LITE scan)"
+          }
+        ]
+      },
+      "rule_engine_verdict": "TRUE_POSITIVE",
+      "expected_verdict": "TRUE_POSITIVE",
+      "verdict_match": true,
+      "evidence_strength": "HIGH",
+      "verification_report": {
+        "verdict": "TRUE_POSITIVE",
+        "evidence_strength": "HIGH",
+        "summary": "Independent verification using SQLMap reproduced the reported SQL_INJECTION vulnerability on parameter 'email'.",
+        "original_finding": {
+          "type": "SQL_INJECTION",
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "email",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "SQLMap",
+          "execution_status": "SUCCESS",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "email"
+        },
+        "evidence": {
+          "profile": "LITE",
+          "tool": "SQLMap",
+          "execution_status": "SUCCESS",
+          "target": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "email",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true,
+          "parameter_tested": true,
+          "vulnerability_detected": true,
+          "confirmed_injections": [
+            {
+              "parameter": "JSON email",
+              "place": "(custom) POST",
+              "dbms": "Sqlite",
+              "technique": "boolean-based blind",
+              "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+              "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+              "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+            }
+          ],
+          "conclusive": true,
+          "techniques_tested": "BEU",
+          "evidence": [
+            {
+              "parameter": "JSON email",
+              "place": "(custom) POST",
+              "dbms": "Sqlite",
+              "technique": "boolean-based blind",
+              "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+              "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+              "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+            }
+          ],
+          "failure_reason": null,
+          "logs": "[INFO] testing connection to the target URL\n[INFO] testing SQLite\n[INFO] confirming SQLite\n[INFO] actively fingerprinting SQLite\n[INFO] the back-end DBMS is SQLite\n[INFO] fetched data logged to text files under 'C:\\Users\\somis\\AppData\\Local\\sqlmap\\output\\127.0.0.1'",
+          "injections": [
+            {
+              "parameter": "JSON email",
+              "place": "(custom) POST",
+              "dbms": "Sqlite",
+              "technique": "boolean-based blind",
+              "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+              "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+              "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+            }
+          ],
+          "task_id": "705c24c96d02474e",
+          "details": "SQL Injection confirmed on parameter: JSON email (LITE scan)",
+          "parameter_binding_valid": true,
+          "original_parameter": "email",
+          "tested_parameter": "email",
+          "parameter_binding_reason": "Parameter binding valid.",
+          "selected_mode": "LITE",
+          "executed_mode": "LITE",
+          "escalated": false,
+          "executions": [
+            {
+              "profile": "LITE",
+              "tool": "SQLMap",
+              "execution_status": "SUCCESS",
+              "target": "http://127.0.0.1:3000/rest/user/login",
+              "method": "POST",
+              "parameter": "email",
+              "target_reachable": true,
+              "verification_completed": true,
+              "raw_output_parsed": true,
+              "parameter_tested": true,
+              "vulnerability_detected": true,
+              "confirmed_injections": [
+                {
+                  "parameter": "JSON email",
+                  "place": "(custom) POST",
+                  "dbms": "Sqlite",
+                  "technique": "boolean-based blind",
+                  "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+                  "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+                  "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+                }
+              ],
+              "conclusive": true,
+              "techniques_tested": "BEU",
+              "evidence": [
+                {
+                  "parameter": "JSON email",
+                  "place": "(custom) POST",
+                  "dbms": "Sqlite",
+                  "technique": "boolean-based blind",
+                  "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+                  "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+                  "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+                }
+              ],
+              "failure_reason": null,
+              "logs": "[INFO] testing connection to the target URL\n[INFO] testing SQLite\n[INFO] confirming SQLite\n[INFO] actively fingerprinting SQLite\n[INFO] the back-end DBMS is SQLite\n[INFO] fetched data logged to text files under 'C:\\Users\\somis\\AppData\\Local\\sqlmap\\output\\127.0.0.1'",
+              "injections": [
+                {
+                  "parameter": "JSON email",
+                  "place": "(custom) POST",
+                  "dbms": "Sqlite",
+                  "technique": "boolean-based blind",
+                  "title": "SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)",
+                  "payload": "{\"email\": \"somisettynikhil@gmail.com' AND CASE WHEN 1619=1619 THEN 1619 ELSE JSON(CHAR(121,78,77,80)) END AND 'nvsQ'='nvsQ\", \"password\": \"123456\"}",
+                  "vector": "AND CASE WHEN [INFERENCE] THEN [RANDNUM] ELSE JSON('[RANDSTR]') END"
+                }
+              ],
+              "task_id": "705c24c96d02474e",
+              "details": "SQL Injection confirmed on parameter: JSON email (LITE scan)"
+            }
+          ]
+        },
+        "evidence_indicators": [
+          "Target endpoint responded to HTTP verification requests.",
+          "Security tool verification scan completed full parameter analysis.",
+          "SQLMap confirmed 1 injection vector(s): boolean-based blind."
+        ],
+        "reason_codes": [
+          "PARAMETER_TESTED",
+          "TARGET_REACHABLE",
+          "VERIFICATION_COMPLETED",
+          "RAW_OUTPUT_PARSED",
+          "SQLMAP_SCAN_COMPLETED",
+          "CONFIRMED_SQL_INJECTION_DETECTED",
+          "INJECTION_VECTOR_IDENTIFIED"
+        ],
+        "why_not_true_positive": [],
+        "conclusion": "The verified evidence confirms that parameter 'email' is vulnerable to SQL_INJECTION. Active verification with SQLMap successfully confirmed exploitable vulnerability indicators.",
+        "recommendation": "Remediate parameter 'email' immediately using parameterized SQL queries or ORM prepared statements."
+      }
+    },
+    {
+      "test_case_id": "TC-SQLI-02",
+      "description": "Real SQLi Negative Endpoint (GET /rest/products/search?q=apple, q)",
+      "type": "SQL_INJECTION",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "SQL Injection",
+        "severity": "High",
+        "confidence": "Medium",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+        "method": "GET",
+        "parameter": "q"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": true,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": true
+      },
+      "verification": {
+        "tool": "SQLMap",
+        "real_tool_executed": true,
+        "parameter_binding_valid": true,
+        "original_parameter": "q",
+        "tested_parameter": "q",
+        "parameter_binding_reason": "Parameter binding valid.",
+        "execution_status": "SUCCESS",
+        "verification_completed": true,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "profile": "LITE",
+        "tool": "SQLMap",
+        "execution_status": "SUCCESS",
+        "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+        "method": "GET",
+        "parameter": "q",
+        "target_reachable": true,
+        "verification_completed": true,
+        "raw_output_parsed": true,
+        "parameter_tested": true,
+        "vulnerability_detected": false,
+        "confirmed_injections": [],
+        "conclusive": false,
+        "techniques_tested": "BEU",
+        "evidence": [],
+        "failure_reason": null,
+        "logs": "[INFO] testing connection to the target URL\n[INFO] testing if the target URL content is stable\n[INFO] target URL content is stable\n[WARNING] heuristic (basic) test shows that GET parameter 'q' might not be SQL injectable\n[INFO] testing for SQL injection on GET parameter 'q'\n[INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'\n[INFO] testing 'Boolean-based blind - Parameter replace (original value)'\n[INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'\n[WARNING] GET parameter 'q' does not seem to be injectable\n[CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'\n[WARNING] HTTP error codes detected during run:\n500 (Internal Server Error) - 6 times",
+        "injections": [],
+        "task_id": "d2b1bacddfc1e833",
+        "details": "SQLMap returned no injectability findings under LITE profile. Reason: all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'",
+        "parameter_binding_valid": true,
+        "original_parameter": "q",
+        "tested_parameter": "q",
+        "parameter_binding_reason": "Parameter binding valid.",
+        "selected_mode": "LITE",
+        "executed_mode": "LITE",
+        "escalated": false,
+        "executions": [
+          {
+            "profile": "LITE",
+            "tool": "SQLMap",
+            "execution_status": "SUCCESS",
+            "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+            "method": "GET",
+            "parameter": "q",
+            "target_reachable": true,
+            "verification_completed": true,
+            "raw_output_parsed": true,
+            "parameter_tested": true,
+            "vulnerability_detected": false,
+            "confirmed_injections": [],
+            "conclusive": false,
+            "techniques_tested": "BEU",
+            "evidence": [],
+            "failure_reason": null,
+            "logs": "[INFO] testing connection to the target URL\n[INFO] testing if the target URL content is stable\n[INFO] target URL content is stable\n[WARNING] heuristic (basic) test shows that GET parameter 'q' might not be SQL injectable\n[INFO] testing for SQL injection on GET parameter 'q'\n[INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'\n[INFO] testing 'Boolean-based blind - Parameter replace (original value)'\n[INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'\n[WARNING] GET parameter 'q' does not seem to be injectable\n[CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'\n[WARNING] HTTP error codes detected during run:\n500 (Internal Server Error) - 6 times",
+            "injections": [],
+            "task_id": "d2b1bacddfc1e833",
+            "details": "SQLMap returned no injectability findings under LITE profile. Reason: all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'"
+          }
+        ]
+      },
+      "rule_engine_verdict": "UNVERIFIABLE",
+      "expected_verdict": "UNVERIFIABLE",
+      "verdict_match": true,
+      "evidence_strength": "LOW",
+      "verification_report": {
+        "verdict": "UNVERIFIABLE",
+        "evidence_strength": "LOW",
+        "summary": "Independent verification of SQL_INJECTION on parameter 'q' could not be completed cleanly due to execution or target environment constraints.",
+        "original_finding": {
+          "type": "SQL_INJECTION",
+          "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+          "method": "GET",
+          "parameter": "q",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "SQLMap",
+          "execution_status": "SUCCESS",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+          "method": "GET",
+          "parameter": "q"
+        },
+        "evidence": {
+          "profile": "LITE",
+          "tool": "SQLMap",
+          "execution_status": "SUCCESS",
+          "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+          "method": "GET",
+          "parameter": "q",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true,
+          "parameter_tested": true,
+          "vulnerability_detected": false,
+          "confirmed_injections": [],
+          "conclusive": false,
+          "techniques_tested": "BEU",
+          "evidence": [],
+          "failure_reason": null,
+          "logs": "[INFO] testing connection to the target URL\n[INFO] testing if the target URL content is stable\n[INFO] target URL content is stable\n[WARNING] heuristic (basic) test shows that GET parameter 'q' might not be SQL injectable\n[INFO] testing for SQL injection on GET parameter 'q'\n[INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'\n[INFO] testing 'Boolean-based blind - Parameter replace (original value)'\n[INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'\n[WARNING] GET parameter 'q' does not seem to be injectable\n[CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'\n[WARNING] HTTP error codes detected during run:\n500 (Internal Server Error) - 6 times",
+          "injections": [],
+          "task_id": "d2b1bacddfc1e833",
+          "details": "SQLMap returned no injectability findings under LITE profile. Reason: all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'",
+          "parameter_binding_valid": true,
+          "original_parameter": "q",
+          "tested_parameter": "q",
+          "parameter_binding_reason": "Parameter binding valid.",
+          "selected_mode": "LITE",
+          "executed_mode": "LITE",
+          "escalated": false,
+          "executions": [
+            {
+              "profile": "LITE",
+              "tool": "SQLMap",
+              "execution_status": "SUCCESS",
+              "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+              "method": "GET",
+              "parameter": "q",
+              "target_reachable": true,
+              "verification_completed": true,
+              "raw_output_parsed": true,
+              "parameter_tested": true,
+              "vulnerability_detected": false,
+              "confirmed_injections": [],
+              "conclusive": false,
+              "techniques_tested": "BEU",
+              "evidence": [],
+              "failure_reason": null,
+              "logs": "[INFO] testing connection to the target URL\n[INFO] testing if the target URL content is stable\n[INFO] target URL content is stable\n[WARNING] heuristic (basic) test shows that GET parameter 'q' might not be SQL injectable\n[INFO] testing for SQL injection on GET parameter 'q'\n[INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'\n[INFO] testing 'Boolean-based blind - Parameter replace (original value)'\n[INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'\n[WARNING] GET parameter 'q' does not seem to be injectable\n[CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'\n[WARNING] HTTP error codes detected during run:\n500 (Internal Server Error) - 6 times",
+              "injections": [],
+              "task_id": "d2b1bacddfc1e833",
+              "details": "SQLMap returned no injectability findings under LITE profile. Reason: all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'"
+            }
+          ]
+        },
+        "evidence_indicators": [
+          "Target endpoint responded to HTTP verification requests.",
+          "Security tool verification scan completed full parameter analysis.",
+          "SQLMap tested target parameter across active techniques and found zero injectability vectors."
+        ],
+        "reason_codes": [
+          "PARAMETER_TESTED",
+          "TARGET_REACHABLE",
+          "VERIFICATION_COMPLETED",
+          "RAW_OUTPUT_PARSED",
+          "SQLMAP_SCAN_COMPLETED"
+        ],
+        "why_not_true_positive": [
+          "Verification could not complete due to missing target credentials or environment constraints."
+        ],
+        "conclusion": "Verification could not establish whether the reported vulnerability is exploitable (Target unreachable or tool failure.).",
+        "recommendation": "Check target reachability, network connectivity, and session credentials, then rerun automated verification."
+      }
+    },
+    {
+      "test_case_id": "TC-XSS-01",
+      "description": "Real XSS Reflected Endpoint (GET /rest/products/search?q=apple, q)",
+      "type": "XSS",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "Cross Site Scripting",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+        "method": "GET",
+        "parameter": "q"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": true,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": true
+      },
+      "verification": {
+        "tool": "Dalfox",
+        "real_tool_executed": true,
+        "parameter_binding_valid": true,
+        "original_parameter": "q",
+        "tested_parameter": "q",
+        "parameter_binding_reason": "Parameter binding valid.",
+        "execution_status": "SUCCESS",
+        "verification_completed": true,
+        "total_requests": 181,
+        "scan_duration_ms": 5064
+      },
+      "evidence": {
+        "tool": "Dalfox",
+        "execution_status": "SUCCESS",
+        "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+        "method": "GET",
+        "parameter": "q",
+        "target_reachable": true,
+        "verification_completed": true,
+        "raw_output_parsed": true,
+        "vulnerability_detected": false,
+        "confirmed_findings": [],
+        "evidence": [],
+        "failure_reason": null,
+        "details": "Dalfox completed with zero XSS findings.",
+        "findings": [],
+        "total_requests": 181,
+        "scan_duration_ms": 5064,
+        "findings_count": 0,
+        "incomplete": false,
+        "dedup_mode": "exact",
+        "parameter_binding_valid": true,
+        "original_parameter": "q",
+        "tested_parameter": "q",
+        "parameter_binding_reason": "Parameter binding valid."
+      },
+      "rule_engine_verdict": "FALSE_POSITIVE",
+      "expected_verdict": "FALSE_POSITIVE",
+      "verdict_match": true,
+      "evidence_strength": "HIGH",
+      "verification_report": {
+        "verdict": "FALSE_POSITIVE",
+        "evidence_strength": "HIGH",
+        "summary": "Independent verification using Dalfox tested parameter 'q' and completed 181 HTTP verification requests without reproducing the reported XSS finding.",
+        "original_finding": {
+          "type": "XSS",
+          "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+          "method": "GET",
+          "parameter": "q",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "Dalfox",
+          "execution_status": "SUCCESS",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+          "method": "GET",
+          "parameter": "q"
+        },
+        "evidence": {
+          "tool": "Dalfox",
+          "execution_status": "SUCCESS",
+          "target": "http://127.0.0.1:3000/rest/products/search?q=apple",
+          "method": "GET",
+          "parameter": "q",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true,
+          "vulnerability_detected": false,
+          "confirmed_findings": [],
+          "evidence": [],
+          "failure_reason": null,
+          "details": "Dalfox completed with zero XSS findings.",
+          "findings": [],
+          "total_requests": 181,
+          "scan_duration_ms": 5064,
+          "findings_count": 0,
+          "incomplete": false,
+          "dedup_mode": "exact",
+          "parameter_binding_valid": true,
+          "original_parameter": "q",
+          "tested_parameter": "q",
+          "parameter_binding_reason": "Parameter binding valid."
+        },
+        "evidence_indicators": [
+          "Target endpoint responded to HTTP verification requests.",
+          "Security tool verification scan completed full parameter analysis.",
+          "Dalfox completed active XSS verification and reported zero confirmed XSS findings."
+        ],
+        "reason_codes": [
+          "PARAMETER_TESTED",
+          "TARGET_REACHABLE",
+          "VERIFICATION_COMPLETED",
+          "RAW_OUTPUT_PARSED",
+          "DALFOX_SCAN_COMPLETED",
+          "NO_CONFIRMED_XSS"
+        ],
+        "why_not_true_positive": [
+          "No confirmed XSS findings were reported by Dalfox.",
+          "Dalfox completed the verification without detecting a confirmed XSS finding.",
+          "Active verification did not reproduce the reported vulnerability behavior."
+        ],
+        "conclusion": "Active verification using Dalfox independently tested parameter 'q' against all active test probes without reproducing the alert. The collected evidence supports classifying the scanner report as a FALSE_POSITIVE.",
+        "recommendation": "No remediation required for parameter 'q'. Verification evidence indicates the scanner alert is a false positive."
+      }
+    },
+    {
+      "test_case_id": "TC-XSS-02",
+      "description": "Real XSS Negative Endpoint (GET /rest/products/search?q=test, q)",
+      "type": "XSS",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "Cross Site Scripting",
+        "severity": "Medium",
+        "confidence": "Medium",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=test",
+        "method": "GET",
+        "parameter": "q"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": true,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": true
+      },
+      "verification": {
+        "tool": "Dalfox",
+        "real_tool_executed": true,
+        "parameter_binding_valid": true,
+        "original_parameter": "q",
+        "tested_parameter": "q",
+        "parameter_binding_reason": "Parameter binding valid.",
+        "execution_status": "SUCCESS",
+        "verification_completed": true,
+        "total_requests": 181,
+        "scan_duration_ms": 5456
+      },
+      "evidence": {
+        "tool": "Dalfox",
+        "execution_status": "SUCCESS",
+        "target": "http://127.0.0.1:3000/rest/products/search?q=test",
+        "method": "GET",
+        "parameter": "q",
+        "target_reachable": true,
+        "verification_completed": true,
+        "raw_output_parsed": true,
+        "vulnerability_detected": false,
+        "confirmed_findings": [],
+        "evidence": [],
+        "failure_reason": null,
+        "details": "Dalfox completed with zero XSS findings.",
+        "findings": [],
+        "total_requests": 181,
+        "scan_duration_ms": 5456,
+        "findings_count": 0,
+        "incomplete": false,
+        "dedup_mode": "exact",
+        "parameter_binding_valid": true,
+        "original_parameter": "q",
+        "tested_parameter": "q",
+        "parameter_binding_reason": "Parameter binding valid."
+      },
+      "rule_engine_verdict": "FALSE_POSITIVE",
+      "expected_verdict": "FALSE_POSITIVE",
+      "verdict_match": true,
+      "evidence_strength": "HIGH",
+      "verification_report": {
+        "verdict": "FALSE_POSITIVE",
+        "evidence_strength": "HIGH",
+        "summary": "Independent verification using Dalfox tested parameter 'q' and completed 181 HTTP verification requests without reproducing the reported XSS finding.",
+        "original_finding": {
+          "type": "XSS",
+          "url": "http://127.0.0.1:3000/rest/products/search?q=test",
+          "method": "GET",
+          "parameter": "q",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "Dalfox",
+          "execution_status": "SUCCESS",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/products/search?q=test",
+          "method": "GET",
+          "parameter": "q"
+        },
+        "evidence": {
+          "tool": "Dalfox",
+          "execution_status": "SUCCESS",
+          "target": "http://127.0.0.1:3000/rest/products/search?q=test",
+          "method": "GET",
+          "parameter": "q",
+          "target_reachable": true,
+          "verification_completed": true,
+          "raw_output_parsed": true,
+          "vulnerability_detected": false,
+          "confirmed_findings": [],
+          "evidence": [],
+          "failure_reason": null,
+          "details": "Dalfox completed with zero XSS findings.",
+          "findings": [],
+          "total_requests": 181,
+          "scan_duration_ms": 5456,
+          "findings_count": 0,
+          "incomplete": false,
+          "dedup_mode": "exact",
+          "parameter_binding_valid": true,
+          "original_parameter": "q",
+          "tested_parameter": "q",
+          "parameter_binding_reason": "Parameter binding valid."
+        },
+        "evidence_indicators": [
+          "Target endpoint responded to HTTP verification requests.",
+          "Security tool verification scan completed full parameter analysis.",
+          "Dalfox completed active XSS verification and reported zero confirmed XSS findings."
+        ],
+        "reason_codes": [
+          "PARAMETER_TESTED",
+          "TARGET_REACHABLE",
+          "VERIFICATION_COMPLETED",
+          "RAW_OUTPUT_PARSED",
+          "DALFOX_SCAN_COMPLETED",
+          "NO_CONFIRMED_XSS"
+        ],
+        "why_not_true_positive": [
+          "No confirmed XSS findings were reported by Dalfox.",
+          "Dalfox completed the verification without detecting a confirmed XSS finding.",
+          "Active verification did not reproduce the reported vulnerability behavior."
+        ],
+        "conclusion": "Active verification using Dalfox independently tested parameter 'q' against all active test probes without reproducing the alert. The collected evidence supports classifying the scanner report as a FALSE_POSITIVE.",
+        "recommendation": "No remediation required for parameter 'q'. Verification evidence indicates the scanner alert is a false positive."
+      }
+    },
+    {
+      "test_case_id": "TC-SQLI-MUT-MISSING",
+      "description": "SQLi Missing Request Parameter (orig=email, req=None)",
+      "type": "SQL_INJECTION",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "SQL Injection",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": "email",
+        "body": "{\"password\":\"foo\"}"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": false,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": false
+      },
+      "verification": {
+        "tool": "SQLMap",
+        "real_tool_executed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "email",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+        "execution_status": "FAILED",
+        "verification_completed": false,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "selected_mode": "LITE",
+        "executed_mode": "LITE",
+        "escalated": false,
+        "executions": [],
+        "tool": "SQLMap",
+        "execution_status": "FAILED",
+        "target": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": null,
+        "target_reachable": false,
+        "verification_completed": false,
+        "raw_output_parsed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "email",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+        "vulnerability_detected": false,
+        "confirmed_injections": [],
+        "details": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+        "reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty)."
+      },
+      "rule_engine_verdict": "UNVERIFIABLE",
+      "expected_verdict": "UNVERIFIABLE",
+      "verdict_match": true,
+      "evidence_strength": "LOW",
+      "verification_report": {
+        "verdict": "UNVERIFIABLE",
+        "evidence_strength": "LOW",
+        "summary": "Independent verification of SQL_INJECTION on parameter 'unspecified' could not be completed cleanly due to execution or target environment constraints.",
+        "original_finding": {
+          "type": "SQL_INJECTION",
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "unspecified",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "SQLMap",
+          "execution_status": "FAILED",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "unspecified"
+        },
+        "evidence": {
+          "selected_mode": "LITE",
+          "executed_mode": "LITE",
+          "escalated": false,
+          "executions": [],
+          "tool": "SQLMap",
+          "execution_status": "FAILED",
+          "target": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": null,
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false,
+          "parameter_binding_valid": false,
+          "original_parameter": "email",
+          "tested_parameter": null,
+          "parameter_binding_reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+          "vulnerability_detected": false,
+          "confirmed_injections": [],
+          "details": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+          "reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty)."
+        },
+        "evidence_indicators": [
+          "Target endpoint was unreachable during verification.",
+          "SQLMap tested target parameter across active techniques and found zero injectability vectors."
+        ],
+        "reason_codes": [
+          "SQLMAP_SCAN_COMPLETED",
+          "TARGET_UNREACHABLE",
+          "TOOL_EXECUTION_FAILED",
+          "RAW_OUTPUT_PARSE_FAILED"
+        ],
+        "why_not_true_positive": [
+          "Target endpoint was unreachable, preventing security verification."
+        ],
+        "conclusion": "Verification could not establish whether the reported vulnerability is exploitable (Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).).",
+        "recommendation": "Check target reachability, network connectivity, and session credentials, then rerun automated verification."
+      }
+    },
+    {
+      "test_case_id": "TC-SQLI-MUT-EMPTY",
+      "description": "SQLi Empty Request Parameter (orig=email, req='')",
+      "type": "SQL_INJECTION",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "SQL Injection",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": "email",
+        "body": "{\"email\":\"\",\"password\":\"foo\"}"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": false,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": false
+      },
+      "verification": {
+        "tool": "SQLMap",
+        "real_tool_executed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "email",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+        "execution_status": "FAILED",
+        "verification_completed": false,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "selected_mode": "LITE",
+        "executed_mode": "LITE",
+        "escalated": false,
+        "executions": [],
+        "tool": "SQLMap",
+        "execution_status": "FAILED",
+        "target": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": null,
+        "target_reachable": false,
+        "verification_completed": false,
+        "raw_output_parsed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "email",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+        "vulnerability_detected": false,
+        "confirmed_injections": [],
+        "details": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+        "reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty)."
+      },
+      "rule_engine_verdict": "UNVERIFIABLE",
+      "expected_verdict": "UNVERIFIABLE",
+      "verdict_match": true,
+      "evidence_strength": "LOW",
+      "verification_report": {
+        "verdict": "UNVERIFIABLE",
+        "evidence_strength": "LOW",
+        "summary": "Independent verification of SQL_INJECTION on parameter 'unspecified' could not be completed cleanly due to execution or target environment constraints.",
+        "original_finding": {
+          "type": "SQL_INJECTION",
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "unspecified",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "SQLMap",
+          "execution_status": "FAILED",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "unspecified"
+        },
+        "evidence": {
+          "selected_mode": "LITE",
+          "executed_mode": "LITE",
+          "escalated": false,
+          "executions": [],
+          "tool": "SQLMap",
+          "execution_status": "FAILED",
+          "target": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": null,
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false,
+          "parameter_binding_valid": false,
+          "original_parameter": "email",
+          "tested_parameter": null,
+          "parameter_binding_reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+          "vulnerability_detected": false,
+          "confirmed_injections": [],
+          "details": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).",
+          "reason": "Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty)."
+        },
+        "evidence_indicators": [
+          "Target endpoint was unreachable during verification.",
+          "SQLMap tested target parameter across active techniques and found zero injectability vectors."
+        ],
+        "reason_codes": [
+          "SQLMAP_SCAN_COMPLETED",
+          "TARGET_UNREACHABLE",
+          "TOOL_EXECUTION_FAILED",
+          "RAW_OUTPUT_PARSE_FAILED"
+        ],
+        "why_not_true_positive": [
+          "Target endpoint was unreachable, preventing security verification."
+        ],
+        "conclusion": "Verification could not establish whether the reported vulnerability is exploitable (Original finding parameter 'email' could not be bound to the verification request (parameter is missing or empty).).",
+        "recommendation": "Check target reachability, network connectivity, and session credentials, then rerun automated verification."
+      }
+    },
+    {
+      "test_case_id": "TC-SQLI-MUT-MISMATCH",
+      "description": "SQLi Mismatched Request Parameter (orig=email, req=password)",
+      "type": "SQL_INJECTION",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "SQL Injection",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": "email",
+        "body": "{\"password\":\"foo\"}"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": false,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": false
+      },
+      "verification": {
+        "tool": "SQLMap",
+        "real_tool_executed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "email",
+        "tested_parameter": "password",
+        "parameter_binding_reason": "Verification request parameter 'password' does not match original finding parameter 'email'.",
+        "execution_status": "FAILED",
+        "verification_completed": false,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "selected_mode": "LITE",
+        "executed_mode": "LITE",
+        "escalated": false,
+        "executions": [],
+        "tool": "SQLMap",
+        "execution_status": "FAILED",
+        "target": "http://127.0.0.1:3000/rest/user/login",
+        "method": "POST",
+        "parameter": "password",
+        "target_reachable": false,
+        "verification_completed": false,
+        "raw_output_parsed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "email",
+        "tested_parameter": "password",
+        "parameter_binding_reason": "Verification request parameter 'password' does not match original finding parameter 'email'.",
+        "vulnerability_detected": false,
+        "confirmed_injections": [],
+        "details": "Verification request parameter 'password' does not match original finding parameter 'email'.",
+        "reason": "Verification request parameter 'password' does not match original finding parameter 'email'."
+      },
+      "rule_engine_verdict": "UNVERIFIABLE",
+      "expected_verdict": "UNVERIFIABLE",
+      "verdict_match": true,
+      "evidence_strength": "LOW",
+      "verification_report": {
+        "verdict": "UNVERIFIABLE",
+        "evidence_strength": "LOW",
+        "summary": "Independent verification of SQL_INJECTION on parameter 'password' could not be completed cleanly due to execution or target environment constraints.",
+        "original_finding": {
+          "type": "SQL_INJECTION",
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "password",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "SQLMap",
+          "execution_status": "FAILED",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "password"
+        },
+        "evidence": {
+          "selected_mode": "LITE",
+          "executed_mode": "LITE",
+          "escalated": false,
+          "executions": [],
+          "tool": "SQLMap",
+          "execution_status": "FAILED",
+          "target": "http://127.0.0.1:3000/rest/user/login",
+          "method": "POST",
+          "parameter": "password",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false,
+          "parameter_binding_valid": false,
+          "original_parameter": "email",
+          "tested_parameter": "password",
+          "parameter_binding_reason": "Verification request parameter 'password' does not match original finding parameter 'email'.",
+          "vulnerability_detected": false,
+          "confirmed_injections": [],
+          "details": "Verification request parameter 'password' does not match original finding parameter 'email'.",
+          "reason": "Verification request parameter 'password' does not match original finding parameter 'email'."
+        },
+        "evidence_indicators": [
+          "Target endpoint was unreachable during verification.",
+          "SQLMap tested target parameter across active techniques and found zero injectability vectors."
+        ],
+        "reason_codes": [
+          "PARAMETER_TESTED",
+          "SQLMAP_SCAN_COMPLETED",
+          "TARGET_UNREACHABLE",
+          "TOOL_EXECUTION_FAILED",
+          "RAW_OUTPUT_PARSE_FAILED"
+        ],
+        "why_not_true_positive": [
+          "Target endpoint was unreachable, preventing security verification."
+        ],
+        "conclusion": "Verification could not establish whether the reported vulnerability is exploitable (Verification request parameter 'password' does not match original finding parameter 'email'.).",
+        "recommendation": "Check target reachability, network connectivity, and session credentials, then rerun automated verification."
+      }
+    },
+    {
+      "test_case_id": "TC-XSS-MUT-MISSING",
+      "description": "XSS Missing Request Parameter (orig=q, req=None)",
+      "type": "XSS",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "Cross Site Scripting",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/products/search",
+        "method": "GET",
+        "parameter": "q"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": false,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": false
+      },
+      "verification": {
+        "tool": "Dalfox",
+        "real_tool_executed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "q",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+        "execution_status": "FAILED",
+        "verification_completed": false,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "tool": "Dalfox",
+        "execution_status": "FAILED",
+        "target": "http://127.0.0.1:3000/rest/products/search",
+        "method": "GET",
+        "parameter": null,
+        "target_reachable": false,
+        "verification_completed": false,
+        "raw_output_parsed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "q",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+        "vulnerability_detected": false,
+        "confirmed_findings": [],
+        "details": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+        "reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty)."
+      },
+      "rule_engine_verdict": "UNVERIFIABLE",
+      "expected_verdict": "UNVERIFIABLE",
+      "verdict_match": true,
+      "evidence_strength": "LOW",
+      "verification_report": {
+        "verdict": "UNVERIFIABLE",
+        "evidence_strength": "LOW",
+        "summary": "Independent verification of XSS on parameter 'unspecified' could not be completed cleanly due to execution or target environment constraints.",
+        "original_finding": {
+          "type": "XSS",
+          "url": "http://127.0.0.1:3000/rest/products/search",
+          "method": "GET",
+          "parameter": "unspecified",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "Dalfox",
+          "execution_status": "FAILED",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/products/search",
+          "method": "GET",
+          "parameter": "unspecified"
+        },
+        "evidence": {
+          "tool": "Dalfox",
+          "execution_status": "FAILED",
+          "target": "http://127.0.0.1:3000/rest/products/search",
+          "method": "GET",
+          "parameter": null,
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false,
+          "parameter_binding_valid": false,
+          "original_parameter": "q",
+          "tested_parameter": null,
+          "parameter_binding_reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+          "vulnerability_detected": false,
+          "confirmed_findings": [],
+          "details": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+          "reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty)."
+        },
+        "evidence_indicators": [
+          "Target endpoint was unreachable during verification.",
+          "Dalfox completed active XSS verification and reported zero confirmed XSS findings."
+        ],
+        "reason_codes": [
+          "DALFOX_SCAN_COMPLETED",
+          "TARGET_UNREACHABLE",
+          "TOOL_EXECUTION_FAILED",
+          "RAW_OUTPUT_PARSE_FAILED"
+        ],
+        "why_not_true_positive": [
+          "Target endpoint was unreachable, preventing security verification."
+        ],
+        "conclusion": "Verification could not establish whether the reported vulnerability is exploitable (Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).).",
+        "recommendation": "Check target reachability, network connectivity, and session credentials, then rerun automated verification."
+      }
+    },
+    {
+      "test_case_id": "TC-XSS-MUT-EMPTY",
+      "description": "XSS Empty Request Parameter (orig=q, req='')",
+      "type": "XSS",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "Cross Site Scripting",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=",
+        "method": "GET",
+        "parameter": "q"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": false,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": false
+      },
+      "verification": {
+        "tool": "Dalfox",
+        "real_tool_executed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "q",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+        "execution_status": "FAILED",
+        "verification_completed": false,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "tool": "Dalfox",
+        "execution_status": "FAILED",
+        "target": "http://127.0.0.1:3000/rest/products/search?q=",
+        "method": "GET",
+        "parameter": null,
+        "target_reachable": false,
+        "verification_completed": false,
+        "raw_output_parsed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "q",
+        "tested_parameter": null,
+        "parameter_binding_reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+        "vulnerability_detected": false,
+        "confirmed_findings": [],
+        "details": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+        "reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty)."
+      },
+      "rule_engine_verdict": "UNVERIFIABLE",
+      "expected_verdict": "UNVERIFIABLE",
+      "verdict_match": true,
+      "evidence_strength": "LOW",
+      "verification_report": {
+        "verdict": "UNVERIFIABLE",
+        "evidence_strength": "LOW",
+        "summary": "Independent verification of XSS on parameter 'unspecified' could not be completed cleanly due to execution or target environment constraints.",
+        "original_finding": {
+          "type": "XSS",
+          "url": "http://127.0.0.1:3000/rest/products/search?q=",
+          "method": "GET",
+          "parameter": "unspecified",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "Dalfox",
+          "execution_status": "FAILED",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/products/search?q=",
+          "method": "GET",
+          "parameter": "unspecified"
+        },
+        "evidence": {
+          "tool": "Dalfox",
+          "execution_status": "FAILED",
+          "target": "http://127.0.0.1:3000/rest/products/search?q=",
+          "method": "GET",
+          "parameter": null,
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false,
+          "parameter_binding_valid": false,
+          "original_parameter": "q",
+          "tested_parameter": null,
+          "parameter_binding_reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+          "vulnerability_detected": false,
+          "confirmed_findings": [],
+          "details": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).",
+          "reason": "Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty)."
+        },
+        "evidence_indicators": [
+          "Target endpoint was unreachable during verification.",
+          "Dalfox completed active XSS verification and reported zero confirmed XSS findings."
+        ],
+        "reason_codes": [
+          "DALFOX_SCAN_COMPLETED",
+          "TARGET_UNREACHABLE",
+          "TOOL_EXECUTION_FAILED",
+          "RAW_OUTPUT_PARSE_FAILED"
+        ],
+        "why_not_true_positive": [
+          "Target endpoint was unreachable, preventing security verification."
+        ],
+        "conclusion": "Verification could not establish whether the reported vulnerability is exploitable (Original finding parameter 'q' could not be bound to the verification request (parameter is missing or empty).).",
+        "recommendation": "Check target reachability, network connectivity, and session credentials, then rerun automated verification."
+      }
+    },
+    {
+      "test_case_id": "TC-XSS-MUT-MISMATCH",
+      "description": "XSS Mismatched Request Parameter (orig=q, req=page)",
+      "type": "XSS",
+      "original_finding": {
+        "scanner": "ZAP",
+        "title": "Cross Site Scripting",
+        "severity": "High",
+        "confidence": "High",
+        "url": "http://127.0.0.1:3000/rest/products/search?page=1",
+        "method": "GET",
+        "parameter": "q"
+      },
+      "replay_fidelity": {
+        "url_preserved": true,
+        "method_preserved": true,
+        "parameter_preserved": false,
+        "body_preserved": true,
+        "headers_preserved": true,
+        "cookies_preserved": true,
+        "overall_success": false
+      },
+      "verification": {
+        "tool": "Dalfox",
+        "real_tool_executed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "q",
+        "tested_parameter": "page",
+        "parameter_binding_reason": "Verification request parameter 'page' does not match original finding parameter 'q'.",
+        "execution_status": "FAILED",
+        "verification_completed": false,
+        "total_requests": null,
+        "scan_duration_ms": null
+      },
+      "evidence": {
+        "tool": "Dalfox",
+        "execution_status": "FAILED",
+        "target": "http://127.0.0.1:3000/rest/products/search?page=1",
+        "method": "GET",
+        "parameter": "page",
+        "target_reachable": false,
+        "verification_completed": false,
+        "raw_output_parsed": false,
+        "parameter_binding_valid": false,
+        "original_parameter": "q",
+        "tested_parameter": "page",
+        "parameter_binding_reason": "Verification request parameter 'page' does not match original finding parameter 'q'.",
+        "vulnerability_detected": false,
+        "confirmed_findings": [],
+        "details": "Verification request parameter 'page' does not match original finding parameter 'q'.",
+        "reason": "Verification request parameter 'page' does not match original finding parameter 'q'."
+      },
+      "rule_engine_verdict": "UNVERIFIABLE",
+      "expected_verdict": "UNVERIFIABLE",
+      "verdict_match": true,
+      "evidence_strength": "LOW",
+      "verification_report": {
+        "verdict": "UNVERIFIABLE",
+        "evidence_strength": "LOW",
+        "summary": "Independent verification of XSS on parameter 'page' could not be completed cleanly due to execution or target environment constraints.",
+        "original_finding": {
+          "type": "XSS",
+          "url": "http://127.0.0.1:3000/rest/products/search?page=1",
+          "method": "GET",
+          "parameter": "page",
+          "scanner": "ZAP"
+        },
+        "verification": {
+          "tool": "Dalfox",
+          "execution_status": "FAILED",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false
+        },
+        "replay": {
+          "url": "http://127.0.0.1:3000/rest/products/search?page=1",
+          "method": "GET",
+          "parameter": "page"
+        },
+        "evidence": {
+          "tool": "Dalfox",
+          "execution_status": "FAILED",
+          "target": "http://127.0.0.1:3000/rest/products/search?page=1",
+          "method": "GET",
+          "parameter": "page",
+          "target_reachable": false,
+          "verification_completed": false,
+          "raw_output_parsed": false,
+          "parameter_binding_valid": false,
+          "original_parameter": "q",
+          "tested_parameter": "page",
+          "parameter_binding_reason": "Verification request parameter 'page' does not match original finding parameter 'q'.",
+          "vulnerability_detected": false,
+          "confirmed_findings": [],
+          "details": "Verification request parameter 'page' does not match original finding parameter 'q'.",
+          "reason": "Verification request parameter 'page' does not match original finding parameter 'q'."
+        },
+        "evidence_indicators": [
+          "Target endpoint was unreachable during verification.",
+          "Dalfox completed active XSS verification and reported zero confirmed XSS findings."
+        ],
+        "reason_codes": [
+          "PARAMETER_TESTED",
+          "DALFOX_SCAN_COMPLETED",
+          "TARGET_UNREACHABLE",
+          "TOOL_EXECUTION_FAILED",
+          "RAW_OUTPUT_PARSE_FAILED"
+        ],
+        "why_not_true_positive": [
+          "Target endpoint was unreachable, preventing security verification."
+        ],
+        "conclusion": "Verification could not establish whether the reported vulnerability is exploitable (Verification request parameter 'page' does not match original finding parameter 'q'.).",
+        "recommendation": "Check target reachability, network connectivity, and session credentials, then rerun automated verification."
+      }
+    }
+  ]
+}

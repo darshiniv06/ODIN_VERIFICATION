@@ -1,0 +1,106 @@
+{
+  "endpoint": "http://127.0.0.1:3000/track-result?id=12345",
+  "parameter": "id",
+  "http_request": "GET /track-result?id=12345 HTTP/1.1\nHost: 127.0.0.1:3000\nHost: 127.0.0.1:3000\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+  "parameter_binding_result": true,
+  "dalfox_command": "tools/dalfox/dalfox.exe url --url http://127.0.0.1:3000/track-result?id=12345 -p id --format json --silence",
+  "real_dalfox_executed": true,
+  "total_requests": 186,
+  "scan_duration_ms": 1503,
+  "dalfox_findings": [],
+  "standardized_evidence": {
+    "tool": "Dalfox",
+    "execution_status": "SUCCESS",
+    "target": "http://127.0.0.1:3000/track-result?id=12345",
+    "method": "GET",
+    "parameter": "id",
+    "target_reachable": true,
+    "verification_completed": true,
+    "raw_output_parsed": true,
+    "vulnerability_detected": false,
+    "confirmed_findings": [],
+    "evidence": [],
+    "failure_reason": null,
+    "details": "Dalfox completed with zero XSS findings.",
+    "findings": [],
+    "total_requests": 186,
+    "scan_duration_ms": 1503,
+    "findings_count": 0,
+    "incomplete": false,
+    "dedup_mode": "exact",
+    "parameter_binding_valid": true,
+    "original_parameter": "id",
+    "tested_parameter": "id",
+    "parameter_binding_reason": "Parameter binding valid."
+  },
+  "rule_engine_verdict": "FALSE_POSITIVE",
+  "verification_report": {
+    "verdict": "FALSE_POSITIVE",
+    "evidence_strength": "HIGH",
+    "summary": "Independent verification using Dalfox tested parameter 'id' and completed 186 HTTP verification requests without reproducing the reported XSS finding.",
+    "original_finding": {
+      "type": "XSS",
+      "url": "http://127.0.0.1:3000/track-result?id=12345",
+      "method": "GET",
+      "parameter": "id",
+      "scanner": "ZAP"
+    },
+    "verification": {
+      "tool": "Dalfox",
+      "execution_status": "SUCCESS",
+      "target_reachable": true,
+      "verification_completed": true,
+      "raw_output_parsed": true
+    },
+    "replay": {
+      "url": "http://127.0.0.1:3000/track-result?id=12345",
+      "method": "GET",
+      "parameter": "id"
+    },
+    "evidence": {
+      "tool": "Dalfox",
+      "execution_status": "SUCCESS",
+      "target": "http://127.0.0.1:3000/track-result?id=12345",
+      "method": "GET",
+      "parameter": "id",
+      "target_reachable": true,
+      "verification_completed": true,
+      "raw_output_parsed": true,
+      "vulnerability_detected": false,
+      "confirmed_findings": [],
+      "evidence": [],
+      "failure_reason": null,
+      "details": "Dalfox completed with zero XSS findings.",
+      "findings": [],
+      "total_requests": 186,
+      "scan_duration_ms": 1503,
+      "findings_count": 0,
+      "incomplete": false,
+      "dedup_mode": "exact",
+      "parameter_binding_valid": true,
+      "original_parameter": "id",
+      "tested_parameter": "id",
+      "parameter_binding_reason": "Parameter binding valid."
+    },
+    "evidence_indicators": [
+      "Target endpoint responded to HTTP verification requests.",
+      "Security tool verification scan completed full parameter analysis.",
+      "Dalfox completed active XSS verification and reported zero confirmed XSS findings."
+    ],
+    "reason_codes": [
+      "PARAMETER_TESTED",
+      "TARGET_REACHABLE",
+      "VERIFICATION_COMPLETED",
+      "RAW_OUTPUT_PARSED",
+      "DALFOX_SCAN_COMPLETED",
+      "NO_CONFIRMED_XSS"
+    ],
+    "why_not_true_positive": [
+      "No confirmed XSS findings were reported by Dalfox.",
+      "Dalfox completed the verification without detecting a confirmed XSS finding.",
+      "Active verification did not reproduce the reported vulnerability behavior."
+    ],
+    "conclusion": "Active verification using Dalfox independently tested parameter 'id' against all active test probes without reproducing the alert. The collected evidence supports classifying the scanner report as a FALSE_POSITIVE.",
+    "recommendation": "No remediation required for parameter 'id'. Verification evidence indicates the scanner alert is a false positive."
+  }
+}
